@@ -240,8 +240,11 @@ function applyStateToUi(){
   renderProgress();
 }
 
-const PROGRAM = {"Monday":{"title":"Lower + Core","exercises":[{"name":"Goblet Squat","load":"40 lb","sets":3,"reps":"10\u201312","rest":"90 sec"},{"name":"DB Romanian Deadlift","load":"40 lb each","sets":3,"reps":"8\u201312","rest":"2 min"},{"name":"Stationary Reverse Lunge","load":"15 lb each","sets":3,"reps":"8/side","rest":"90 sec"},{"name":"Standing DB Calf Raise","load":"40 lb each","sets":3,"reps":"12\u201315","rest":"60 sec"},{"name":"Plank","load":"Bodyweight","sets":3,"reps":"30\u201345 sec","rest":"60 sec"},{"name":"Bike / compact conditioning","load":"Moderate-hard","sets":1,"reps":"5\u20138 min","rest":"\u2014"}]},"Tuesday":{"title":"Pull + Chest Accessory","exercises":[{"name":"Chest-Supported DB Row","load":"40 lb each","sets":4,"reps":"8\u201312","rest":"2 min"},{"name":"Pull-Up","load":"Bodyweight","sets":4,"reps":"Clean reps","rest":"2 min"},{"name":"Pulley Straight-Arm Pulldown","load":"20 lb","sets":3,"reps":"10\u201315","rest":"75 sec"},{"name":"DB Curl","load":"20 lb each","sets":3,"reps":"8\u201312","rest":"75 sec"},{"name":"Dead Hang","load":"Bodyweight","sets":3,"reps":"30 sec","rest":"60 sec"},{"name":"Flat DB Bench Press","load":"50 lb each","sets":2,"reps":"8\u201312","rest":"2\u20133 min"},{"name":"Push-Up","load":"Bodyweight","sets":2,"reps":"8\u201312","rest":"75 sec"}]},"Wednesday":{"title":"Recovery","exercises":[{"name":"Easy walk or bike","load":"Easy pace","sets":1,"reps":"20\u201330 min","rest":"\u2014"},{"name":"Chest / shoulder mobility","load":"Bodyweight","sets":1,"reps":"5\u20138 min","rest":"\u2014"}]},"Thursday":{"title":"Chest + Shoulders","exercises":[{"name":"Incline DB Bench Press","load":"40 lb each","sets":3,"reps":"8\u201312","rest":"2 min"},{"name":"Single-Arm High-to-Low Pulley Fly","load":"15 lb","sets":3,"reps":"10\u201315/side","rest":"60\u201375 sec"},{"name":"Seated DB Shoulder Press","load":"20 lb each","sets":3,"reps":"8\u201312","rest":"90 sec"},{"name":"DB Lateral Raise","load":"15 lb each","sets":3,"reps":"10\u201315","rest":"60 sec"},{"name":"Overhead DB Triceps Extension","load":"30 lb","sets":3,"reps":"10\u201312","rest":"75 sec"},{"name":"Push-Up","load":"Bodyweight","sets":3,"reps":"Stop 2 reps before failure","rest":"90 sec"}]},"Friday":{"title":"Rest","exercises":[{"name":"Rest day","load":"\u2014","sets":1,"reps":"Recover for Saturday","rest":"\u2014"},{"name":"Optional easy walk","load":"Easy pace","sets":1,"reps":"15\u201330 min","rest":"\u2014"}]},"Saturday":{"title":"Heavy Chest + Upper","exercises":[{"name":"Incline DB Bench Press","load":"40 lb each","sets":4,"reps":"8\u201312","rest":"2\u20133 min"},{"name":"Flat DB Bench Press","load":"50 lb each","sets":4,"reps":"6\u201310","rest":"2\u20133 min"},{"name":"Chest-Supported DB Row","load":"40 lb each","sets":3,"reps":"8\u201312","rest":"2 min"},{"name":"Single-Arm High-to-Low Pulley Fly","load":"15 lb","sets":3,"reps":"10\u201315/side","rest":"60\u201375 sec"},{"name":"Pull-Up","load":"Bodyweight","sets":3,"reps":"Clean reps","rest":"2 min"},{"name":"Push-Up Finisher","load":"Bodyweight","sets":2,"reps":"Near technical failure","rest":"90 sec"}]},"Sunday":{"title":"Recovery","exercises":[{"name":"Easy walk or bike","load":"Easy pace","sets":1,"reps":"20\u201330 min","rest":"\u2014"},{"name":"Mobility: hips, chest, shoulders","load":"Bodyweight","sets":1,"reps":"8\u201310 min","rest":"\u2014"}]}};
-const WEEK_PLAN = {"1":["Re-entry","Use listed loads","Low-middle rep range","2\u20133 RIR","Controlled"],"2":["Build","Same loads","+1 rep per set where possible","2 RIR","Controlled"],"3":["Build","Same loads","+1 rep again","1\u20132 RIR","Controlled"],"4":["Deload","Same or lighter","2 sets per lift","4 RIR","Easy"],"5":["Progress","Next available load only if earned","Low end of range","2\u20133 RIR","Controlled"],"6":["Build","Same load","+1 rep per set","2 RIR","Controlled"],"7":["Build","Same load","Toward top of range","1\u20132 RIR","Controlled"],"8":["Deload","Reduce sets ~40%","Low end","4 RIR","Easy"],"9":["Strength-hypertrophy","Heaviest controlled available","Lower half","2 RIR","Controlled"],"10":["Build","Same load","+1 rep per set","1\u20132 RIR","Controlled"],"11":["Build","Same load","Top of range","1 RIR","Controlled"],"12":["Deload","One step lighter where practical","2 easy sets","4 RIR","Easy"],"13":["Peak build","Heaviest controlled available","Low-middle range","2 RIR","1-sec pause"],"14":["Build","Same load","+1 rep per set","1\u20132 RIR","Pause reps"],"15":["Performance","Same load","Beat Week 14 total reps","0\u20131 RIR final set only","Controlled"],"16":["Reset","Base or lighter","2 easy sets","4\u20135 RIR","Easy"]};
+const PROGRAM = {"Monday":{"title":"Lower + Core","exercises":[{"name":"Goblet Squat","load":"40 lb","sets":3,"reps":"10–12","rest":"90 sec"},{"name":"DB Romanian Deadlift","load":"40 lb each","sets":3,"reps":"8–12","rest":"2 min"},{"name":"Stationary Reverse Lunge","load":"15 lb each","sets":3,"reps":"8/side","rest":"90 sec"},{"name":"Standing DB Calf Raise","load":"40 lb each","sets":3,"reps":"12–15","rest":"60 sec"},{"name":"Plank","load":"Bodyweight","sets":3,"reps":"30–45 sec","rest":"60 sec"},{"name":"Bike / compact conditioning","load":"Moderate-hard","sets":1,"reps":"5–8 min","rest":"—"}]},"Tuesday":{"title":"Pull + Chest Accessory","exercises":[{"name":"Chest-Supported DB Row","load":"40 lb each","sets":4,"reps":"8–12","rest":"2 min"},{"name":"Pull-Up","load":"Bodyweight","sets":4,"reps":"Clean reps","rest":"2 min"},{"name":"Pulley Straight-Arm Pulldown","load":"20 lb","sets":3,"reps":"10–15","rest":"75 sec"},{"name":"DB Curl","load":"20 lb each","sets":3,"reps":"8–12","rest":"75 sec"},{"name":"Dead Hang","load":"Bodyweight","sets":3,"reps":"30 sec","rest":"60 sec"},{"name":"Flat DB Bench Press","load":"50 lb each","sets":2,"reps":"8–12","rest":"2–3 min"},{"name":"Push-Up","load":"Bodyweight","sets":2,"reps":"8–12","rest":"75 sec"}]},"Wednesday":{"title":"Recovery","exercises":[{"name":"Easy walk or bike","load":"Easy pace","sets":1,"reps":"20–30 min","rest":"—"},{"name":"Chest / shoulder mobility","load":"Bodyweight","sets":1,"reps":"5–8 min","rest":"—"}]},"Thursday":{"title":"Chest + Shoulders","exercises":[{"name":"Incline DB Bench Press","load":"40 lb each","sets":3,"reps":"8–12","rest":"2 min"},{"name":"Single-Arm High-to-Low Pulley Fly","load":"15 lb","sets":3,"reps":"10–15/side","rest":"60–75 sec"},{"name":"Seated DB Shoulder Press","load":"20 lb each","sets":3,"reps":"8–12","rest":"90 sec"},{"name":"DB Lateral Raise","load":"15 lb each","sets":3,"reps":"10–15","rest":"60 sec"},{"name":"Overhead DB Triceps Extension","load":"30 lb","sets":3,"reps":"10–12","rest":"75 sec"},{"name":"Push-Up","load":"Bodyweight","sets":3,"reps":"Stop 2 reps before failure","rest":"90 sec"}]},"Friday":{"title":"Rest","exercises":[{"name":"Rest day","load":"—","sets":1,"reps":"Recover for Saturday","rest":"—"},{"name":"Optional easy walk","load":"Easy pace","sets":1,"reps":"15–30 min","rest":"—"}]},"Saturday":{"title":"Heavy Chest + Upper","exercises":[{"name":"Incline DB Bench Press","load":"40 lb each","sets":4,"reps":"8–12","rest":"2–3 min"},{"name":"Flat DB Bench Press","load":"50 lb each","sets":4,"reps":"6–10","rest":"2–3 min"},{"name":"Chest-Supported DB Row","load":"40 lb each","sets":3,"reps":"8–12","rest":"2 min"},{"name":"Single-Arm High-to-Low Pulley Fly","load":"15 lb","sets":3,"reps":"10–15/side","rest":"60–75 sec"},{"name":"Pull-Up","load":"Bodyweight","sets":3,"reps":"Clean reps","rest":"2 min"},{"name":"Push-Up Finisher","load":"Bodyweight","sets":2,"reps":"Near technical failure","rest":"90 sec"}]},"Sunday":{"title":"Recovery","exercises":[{"name":"Easy walk or bike","load":"Easy pace","sets":1,"reps":"20–30 min","rest":"—"},{"name":"Mobility: hips, chest, shoulders","load":"Bodyweight","sets":1,"reps":"8–10 min","rest":"—"}]}};
+const ATHLETIC_PROGRAM = {"Monday":{"title":"Lower Strength + Core","exercises":[{"name":"Goblet Squat","load":"40 lb","sets":3,"reps":"8–12","rest":"90 sec"},{"name":"DB Romanian Deadlift","load":"40 lb each","sets":3,"reps":"8–12","rest":"2 min"},{"name":"Stationary Reverse Lunge","load":"15 lb each","sets":2,"reps":"8–10/side","rest":"90 sec"},{"name":"Standing DB Calf Raise","load":"40 lb each","sets":2,"reps":"12–15","rest":"60 sec"},{"name":"Plank","load":"Bodyweight","sets":3,"reps":"30–45 sec","rest":"60 sec"}]},"Tuesday":{"title":"Upper Pull + Posture","exercises":[{"name":"Pull-Up","load":"Bodyweight","sets":4,"reps":"Clean reps","rest":"2 min"},{"name":"Chest-Supported DB Row","load":"40 lb each","sets":4,"reps":"8–12","rest":"2 min"},{"name":"Pulley Straight-Arm Pulldown","load":"20 lb","sets":2,"reps":"10–15","rest":"75 sec"},{"name":"DB Rear Delt Raise","load":"15 lb each","sets":3,"reps":"12–15","rest":"60 sec"},{"name":"DB Curl","load":"20 lb each","sets":2,"reps":"8–12","rest":"75 sec"},{"name":"Dead Hang","load":"Bodyweight","sets":2,"reps":"20–40 sec","rest":"60 sec"}]},"Wednesday":{"title":"Zone 2 + Mobility","exercises":[{"name":"Easy walk or bike","load":"Easy conversational pace","sets":1,"reps":"25–35 min","rest":"—"},{"name":"Chest / shoulder mobility","load":"Bodyweight","sets":1,"reps":"5–8 min","rest":"—"}]},"Thursday":{"title":"Upper Push + Shoulders","exercises":[{"name":"Incline DB Bench Press","load":"40 lb each","sets":3,"reps":"6–10","rest":"2 min"},{"name":"Seated DB Shoulder Press","load":"20 lb each","sets":3,"reps":"8–12","rest":"90 sec"},{"name":"Flat DB Bench Press","load":"50 lb each","sets":2,"reps":"8–10","rest":"2 min"},{"name":"DB Lateral Raise","load":"15 lb each","sets":3,"reps":"12–15","rest":"60 sec"},{"name":"Overhead DB Triceps Extension","load":"30 lb","sets":2,"reps":"10–12","rest":"75 sec"},{"name":"Push-Up","load":"Bodyweight","sets":2,"reps":"Clean reps, 2 RIR","rest":"75 sec"}]},"Friday":{"title":"Rest + Easy Walk","exercises":[{"name":"Rest day","load":"—","sets":1,"reps":"Recover for Saturday","rest":"—"},{"name":"Optional easy walk","load":"Easy pace","sets":1,"reps":"15–30 min","rest":"—"}]},"Saturday":{"title":"Full Body Athletic + Conditioning","exercises":[{"name":"DB Romanian Deadlift","load":"40 lb each","sets":3,"reps":"8–10","rest":"2 min"},{"name":"Goblet Squat","load":"40 lb","sets":3,"reps":"10–12","rest":"90 sec"},{"name":"Chest-Supported DB Row","load":"40 lb each","sets":3,"reps":"8–12","rest":"90 sec"},{"name":"Flat DB Bench Press","load":"50 lb each","sets":2,"reps":"6–10","rest":"2 min"},{"name":"Farmer Carry","load":"40 lb each","sets":3,"reps":"30–45 sec","rest":"60 sec"},{"name":"Bike / compact conditioning","load":"Moderate-hard","sets":1,"reps":"8–12 min","rest":"—"}]},"Sunday":{"title":"Recovery + Mobility","exercises":[{"name":"Easy walk or bike","load":"Easy pace","sets":1,"reps":"20–30 min","rest":"—"},{"name":"Mobility: hips, chest, shoulders","load":"Bodyweight","sets":1,"reps":"8–10 min","rest":"—"}]}};
+function programForWeek(week=state.currentWeek){return Number(week)>=10?ATHLETIC_PROGRAM:PROGRAM;}
+const ATHLETIC_GOAL = "Balanced athletic physique: proportionate strength, posture, legs, core and cardiovascular capacity."
+const WEEK_PLAN = {"1":["Re-entry","Use listed loads","Low-middle rep range","2\u20133 RIR","Controlled"],"2":["Build","Same loads","+1 rep per set where possible","2 RIR","Controlled"],"3":["Build","Same loads","+1 rep again","1\u20132 RIR","Controlled"],"4":["Deload","Same or lighter","2 sets per lift","4 RIR","Easy"],"5":["Progress","Next available load only if earned","Low end of range","2\u20133 RIR","Controlled"],"6":["Build","Same load","+1 rep per set","2 RIR","Controlled"],"7":["Build","Same load","Toward top of range","1\u20132 RIR","Controlled"],"8":["Deload","Reduce sets ~40%","Low end","4 RIR","Easy"],"9":["Strength-hypertrophy","Heaviest controlled available","Lower half","2 RIR","Controlled"],"10":["Build","Same load","+1 rep per set","1\u20132 RIR","Controlled"],"11":["Athletic build","Same load","Add clean reps","1–2 RIR","Controlled"],"12":["Deload","One step lighter where practical","2 easy sets","4 RIR","Easy"],"13":["Strength and movement","Earned loads only","Low-middle range","2 RIR","Controlled"],"14":["Build","Same load","+1 rep per set","1\u20132 RIR","Pause reps"],"15":["Performance","Same load","Beat Week 14 total reps","0\u20131 RIR final set only","Controlled"],"16":["Reset","Base or lighter","2 easy sets","4\u20135 RIR","Easy"]};
 const DAYS = Object.keys(PROGRAM);
 const STORAGE_KEY = "macWorkoutDataV1";
 
@@ -292,7 +295,7 @@ function lastExerciseEntry(name){return exerciseEntries(name).at(-1)||null;}
 function markDaySkipped(){
  const day=activeWorkoutDay(),key=`${state.currentWeek}|${day}`;
  if(state.finished[key]){alert('This workout is marked finished. It cannot also be skipped.');return;}
- if(!state.skippedDays[key] && PROGRAM[day].exercises.some(ex=>hasCompletedSets(state.logs[keyForWeek(state.currentWeek,day,ex.name)]))){alert("This day already has logged sets. Clear the sets before marking the entire day skipped.");return;}
+ if(!state.skippedDays[key] && programForWeek(state.currentWeek)[day].exercises.some(ex=>hasCompletedSets(state.logs[keyForWeek(state.currentWeek,day,ex.name)]))){alert("This day already has logged sets. Clear the sets before marking the entire day skipped.");return;}
  state.skippedDays[key]=!state.skippedDays[key];saveState();renderToday();renderProgress();
 }
 function startNewTrainingBlock(){
@@ -435,13 +438,13 @@ function evaluateExercisePR(day,ex,log){
  return types.length?types:null
 }
 function buildCoachBriefing(){
- const day=activeWorkoutDay(),w=PROGRAM[day],box=document.getElementById("coachBriefing");if(!box)return;
- const p=day==="Saturday"?"Primary goal: chest strength and hypertrophy. Protect your pressing performance and use the full rest periods.":day==="Thursday"?"Secondary chest exposure: quality reps today so Saturday stays strong.":day==="Tuesday"?"Pull day with two controlled flat-bench sets (2–3 RIR). Save harder chest work for Thursday and Saturday.":day==="Monday"?"Lower-body strength and core. Keep technique clean and leave reps in reserve.":"Recovery day: finish fresher than you started.";
+ const day=activeWorkoutDay(),w=programForWeek(state.currentWeek)[day],box=document.getElementById("coachBriefing");if(!box)return;
+  const p=Number(state.currentWeek)<10?"Follow your original Week 1–9 program; past records are unchanged.":day==="Saturday"?"Athletic full-body session: move well, train legs and back, and finish with conditioning.":day==="Thursday"?"Balanced push session: quality chest and shoulder work without extra chest volume.":day==="Tuesday"?"Pull and posture priority: clean pull-ups, rows and rear delts.":day==="Monday"?"Build lower-body strength and trunk stability with controlled reps.":"Recovery and aerobic fitness: keep effort conversational.";
  const ex=w.exercises.find(x=>findPreviousLog(day,x.name)),target=ex?`${ex.name}: ${buildProgressTarget(ex,findPreviousLog(day,ex.name))}`:"Establish clean baseline numbers today.";
- box.innerHTML=`<div class="coach-point"><strong>Today's priority</strong>${p}</div><div class="coach-point"><strong>Main progression target</strong>${target}</div><div class="coach-point"><strong>Session rule</strong>Stay within the prescribed rest periods and finish inside 60 minutes.</div>`
+ box.innerHTML=`<div class="coach-point"><strong>Today's priority</strong>${p}</div><div class="coach-point"><strong>Main progression target</strong>${target}</div><div class="coach-point"><strong>Session rule</strong>Use controlled technique, 1–3 RIR on working sets, and aim for 40–55 minutes.</div>`
 }
 function buildWorkoutSummary(day){
- const w=PROGRAM[day];let completed=0,total=0,volume=0;const prs=[];
+ const w=programForWeek(state.currentWeek)[day];let completed=0,total=0,volume=0;const prs=[];
  w.exercises.forEach((ex,i)=>{total+=Number(ex.sets||0);const l=state.logs[keyFor(day,i,ex.name)];if(!l)return;const reps=cleanRepValues(l);completed+=reps.length;volume+=liftVolume(l);const pr=evaluateExercisePR(day,ex,l);if(pr)prs.push(`${ex.name}: ${pr.join(", ")}`)});
  const s={day,week:state.currentWeek,completedSets:completed,totalSets:total,totalVolume:volume,adherence:total?Math.round(completed/total*100):0,prs,createdAt:new Date().toISOString()};state.summaries[`${state.currentWeek}|${day}`]=s;return s
 }
@@ -454,7 +457,7 @@ function showWorkoutSummary(s){
 function weekDayStatus(week,day){
  const finished=!!state.finished[`${week}|${day}`];
  const skipped=!!state.skippedDays?.[`${week}|${day}`];
- const program=PROGRAM[day];
+ const program=programForWeek(week)[day];
  const logs=program.exercises.map((ex,i)=>state.logs[keyForWeek(week,day,ex.name)]);
  const logged=logs.filter(hasCompletedSets).length;
  const isRecovery=["Wednesday","Friday","Sunday"].includes(day);
@@ -495,7 +498,9 @@ function renderWeeklyTracker(){
  }
 }
 function renderToday(){
- const scheduled=dayName(),day=activeWorkoutDay(),workout=PROGRAM[day],guide=WEEK_PLAN[String(state.currentWeek)];
+  const daySelect=document.getElementById("todayWorkoutSelect");
+  if(daySelect) for(const option of daySelect.options){if(programForWeek(state.currentWeek)[option.value])option.textContent=`${option.value} — ${programForWeek(state.currentWeek)[option.value].title}`;}
+ const scheduled=dayName(),day=activeWorkoutDay(),workout=programForWeek(state.currentWeek)[day],guide=WEEK_PLAN[String(state.currentWeek)];
  document.getElementById("todayDate").textContent=dateLabel();
  document.getElementById("todayWorkout").textContent=`${day} — ${workout.title}`;
  document.getElementById("currentWeekLabel").textContent=`${state.currentWeek} · Block ${state.blockNumber}`;
@@ -505,8 +510,8 @@ function renderToday(){
    const trainingDays=["Monday","Tuesday","Thursday","Saturday"];
    const timeTarget=trainingDays.includes(day)?"Target: 45–60 minutes.":"Recovery / rest day.";
    note.textContent=(day===scheduled
-     ? `Scheduled for today: ${scheduled} — ${PROGRAM[scheduled].title}.`
-     : `Make-up workout selected: ${day} — ${workout.title}. Today’s scheduled workout is ${scheduled} — ${PROGRAM[scheduled].title}.`) + ` ${timeTarget}`;
+     ? `Scheduled for today: ${scheduled} — ${programForWeek(state.currentWeek)[scheduled].title}.`
+     : `Make-up workout selected: ${day} — ${workout.title}. Today’s scheduled workout is ${scheduled} — ${programForWeek(state.currentWeek)[scheduled].title}.`) + ` ${timeTarget}`;
  }
  const list=document.getElementById("exerciseList");list.innerHTML="";
  workout.exercises.forEach((ex,i)=>list.appendChild(makeExercise(day,ex,i,true)));
@@ -676,7 +681,7 @@ function showExerciseCoaching(day,ex,index,log){
  if(!panel||!content||!heading)return;
  heading.textContent=ex.name;
  const sets=(log.sets||[]).map((r,i)=>Number(r)>0?`${perSetLoad(log,i,ex.load)} × ${Number(r)}`:null).filter(Boolean);
- const next=PROGRAM[day].exercises[index+1];
+ const next=programForWeek(state.currentWeek)[day].exercises[index+1];
  content.replaceChildren();
  const result=document.createElement('div');result.className='exercise-coach-result';
  const name=document.createElement('strong');name.textContent='Your completed sets';
@@ -711,10 +716,10 @@ function renderProgram(){
  programPreviewWeek=Math.min(16,Math.max(1,Number(programPreviewWeek)||active));
  if(!programPreviewDay||!PROGRAM[programPreviewDay])programPreviewDay=dayName();
  const week=programPreviewWeek,day=programPreviewDay;
- document.getElementById("programBlockTitle").textContent=`Block ${state.blockNumber} · 16-week plan`;
+ document.getElementById("programBlockTitle").textContent=`Block ${state.blockNumber} · 16-week plan · Athletic focus W10+`;
  document.getElementById("programPosition").textContent=`Week ${active} of 16 is your current training week`;
  document.getElementById("programPhaseBadge").textContent=week===active?"Current":"Browsing";
- document.getElementById("programWeekSummary").textContent=`Viewing W${week}`;
+ document.getElementById("programWeekSummary").textContent=`Viewing W${week} · ${week>=10?"Athletic balance":"Original strength block"}`;
  const grid=document.getElementById("programWeekGrid");grid.replaceChildren();
  for(let w=1;w<=16;w++){
   const count=["Monday","Tuesday","Thursday","Saturday"].filter(d=>["finished","partial"].includes(weekDayStatus(w,d).kind)).length;
@@ -731,15 +736,15 @@ function renderProgram(){
  DAYS.forEach(d=>{
   const info=weekDayStatus(week,d),button=document.createElement("button");button.type="button";
   button.className="program-day-item"+(day===d?" selected":"");
-  button.innerHTML=`<span class="program-day-name">${d}<small>${PROGRAM[d].title}</small></span><span class="program-status ${info.kind}">${info.label}</span>`;
+  button.innerHTML=`<span class="program-day-name">${d}<small>${programForWeek(week)[d].title}</small></span><span class="program-status ${info.kind}">${info.label}</span>`;
   button.setAttribute("aria-pressed",String(day===d));button.onclick=()=>{programPreviewDay=d;renderProgram();};days.appendChild(button);
  });
  const info=weekDayStatus(week,day);
- document.getElementById("programDayHeading").textContent=`${day} · ${PROGRAM[day].title}`;
+ document.getElementById("programDayHeading").textContent=`${day} · ${programForWeek(week)[day].title}`;
  const status=document.getElementById("programDayStatus");status.textContent=info.label;status.className=`program-status ${info.kind}`;
  const list=document.getElementById("programList");list.replaceChildren();
- if(!PROGRAM[day].exercises.length){const p=document.createElement("p");p.className="muted";p.textContent="Rest or recovery day. No strength sets scheduled.";list.appendChild(p);}
- PROGRAM[day].exercises.forEach((ex,i)=>{
+ if(!programForWeek(week)[day].exercises.length){const p=document.createElement("p");p.className="muted";p.textContent="Rest or recovery day. No strength sets scheduled.";list.appendChild(p);}
+ programForWeek(week)[day].exercises.forEach((ex,i)=>{
   const div=document.createElement("div");div.className="program-exercise-item";
   const title=document.createElement("strong");title.textContent=ex.name;
   const detail=document.createElement("span");detail.textContent=`${ex.sets} × ${ex.reps} · Rest ${ex.rest}`;
@@ -766,13 +771,13 @@ function val(id){return document.getElementById(id).value}
 // Pull-ups and push-ups have their own rep-only charts; back/chest charts do not include them.
 const MUSCLE_GROUPS = [
  {id:'chest',name:'Chest',kind:'weighted',exercises:['Incline DB Bench Press','Flat DB Bench Press','Single-Arm High-to-Low Pulley Fly']},
- {id:'shoulders',name:'Shoulders',kind:'weighted',exercises:['Seated DB Shoulder Press','DB Lateral Raise']},
+ {id:'shoulders',name:'Shoulders',kind:'weighted',exercises:['Seated DB Shoulder Press','DB Lateral Raise','DB Rear Delt Raise']},
  {id:'back',name:'Back',kind:'weighted',exercises:['Chest-Supported DB Row','Pulley Straight-Arm Pulldown']},
  {id:'biceps',name:'Biceps',kind:'weighted',exercises:['DB Curl']},
  {id:'triceps',name:'Triceps',kind:'weighted',exercises:['Overhead DB Triceps Extension']},
  {id:'pullups',name:'Pull-ups',kind:'reps',exercises:['Pull-Up']},
  {id:'pushups',name:'Push-ups',kind:'reps',exercises:['Push-Up','Push-Up Finisher']},
- {id:'legs',name:'Legs',kind:'weighted',exercises:['Goblet Squat','DB Romanian Deadlift','Stationary Reverse Lunge','Standing DB Calf Raise']}
+ {id:'legs',name:'Legs',kind:'weighted',exercises:['Goblet Squat','DB Romanian Deadlift','Stationary Reverse Lunge','Standing DB Calf Raise','Farmer Carry']}
 ];
 const muscleSelections={};
 let muscleRange='all';
@@ -786,7 +791,7 @@ function muscleSeries(group,selected){
   for(let week=1;week<=16;week++){
    const key=`${block.number}-${week}`;
    for(const day of DAYS){
-    for(const ex of PROGRAM[day].exercises){
+    for(const ex of programForWeek(week)[day].exercises){
      if(!group.exercises.includes(ex.name) || (selected && ex.name!==selected))continue;
      const log=block.logs?.[keyForWeek(week,day,ex.name)];
      if(!hasCompletedSets(log) || log.skipped)continue;
@@ -914,7 +919,7 @@ function init(){
  document.body.classList.toggle("dark",state.dark);
  ["weekSelect","settingsWeekSelect"].forEach(id=>{const e=document.getElementById(id);setOptions(e);e.value=id==="settingsWeekSelect"?state.activeTrainingWeek:state.currentWeek;e.onchange=()=>{if(id==="settingsWeekSelect"){state.activeTrainingWeek=Number(e.value);state.currentWeek=state.activeTrainingWeek;state.lastTrainingMonday=localMondayKey();}else{state.currentWeek=Number(e.value);}saveState();document.getElementById("weekSelect").value=state.currentWeek;document.getElementById("settingsWeekSelect").value=state.activeTrainingWeek;renderToday();renderProgress();renderProgram();}});
  const todaySelect=document.getElementById("todayWorkoutSelect");
- DAYS.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d+" — "+PROGRAM[d].title;todaySelect.appendChild(o)});
+ DAYS.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d+" — "+programForWeek(state.currentWeek)[d].title;todaySelect.appendChild(o)});
  const initialDay=dayName();
  sessionWorkoutDay=initialDay;
  todaySelect.value=initialDay;
@@ -933,7 +938,7 @@ function init(){
  document.getElementById("restTimerStopBtn").onclick=stopRestTimer;
  document.getElementById("closeSummaryBtn").onclick=()=>document.getElementById("workoutSummaryModal").classList.add("hidden");document.getElementById("saveCheckinBtn").onclick=saveCheckin;document.getElementById("exportBtn").onclick=exportData;
  document.getElementById("importInput").onchange=e=>e.target.files[0]&&importData(e.target.files[0]);document.getElementById("resetBtn").onclick=clearAllWorkoutData;
- renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=3.3.0",{updateViaCache:"none"}).catch(()=>{});
+ renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=3.4.0",{updateViaCache:"none"}).catch(()=>{});
 }
 
 
