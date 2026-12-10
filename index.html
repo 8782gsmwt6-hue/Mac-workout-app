@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Mac Workout">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css?v=4.0.0">
+<link rel="stylesheet" href="styles.css?v=4.0.1">
 <title>Mac Workout</title>
 </head>
 <body>
@@ -138,7 +138,7 @@
   <div class="card danger-zone"><h3>Reset</h3><button id="resetBtn" class="danger wide">Erase workout data on all devices</button></div>
   <div class="card"><h3>Install on iPhone</h3><ol><li>Open this site in Safari.</li><li>Tap Share.</li><li>Tap Add to Home Screen.</li><li>Turn on Open as Web App, then tap Add.</li></ol></div>
 </section>
-<section id="project155Screen" class="screen"><div class="card"><div class="eyebrow">PROJECT 155 · 52 WEEKS</div><h2 id="p155phase"></h2><p id="p155targets"></p><p class="muted">Separate local program; not synced to Firebase. Export its backup regularly. Original program remains in Today.</p><label>Training week<select id="p155week"></select></label><label>Session<select id="p155day"></select></label><label>Available dumbbells (lb)<input id="p155weights"></label><p>Warm up 5 minutes. Start light; stop movements that worsen pain. Get persistent back stiffness assessed before heavier lifting. Express session: first four exercises only.</p><p id="p155status" role="status"></p></div><div id="p155workout"></div><div class="card"><h3>Daily nutrition & recovery</h3><label>Date<input type="date" id="p155date"></label><div id="p155daily" class="p155row"></div><p>Prioritize lunch, afternoon protein and dinner. Salmon, skinless chicken, beans, vegetables and whole grains. Work toward seven hours of sleep.</p><button id="p155export" class="secondary wide">Export Project 155 backup</button></div></section></main>
+<section id="project155Screen" class="screen"><div class="card"><div class="eyebrow">PROJECT 155 · 52 WEEKS</div><h2 id="p155phase"></h2><p id="p155targets"></p><p class="muted">Separate local program; not synced to Firebase. Export its backup regularly. Original program remains in Today.</p><label>Training week<select id="p155week"></select></label><label>Session<select id="p155day"></select></label><label>Available dumbbells (lb)<input id="p155weights"></label><p>Warm up 5 minutes. Start light; stop movements that worsen pain. Get persistent back stiffness assessed before heavier lifting. Express session: first four exercises only.</p><p id="p155status" role="status"></p></div><div class="card"><button id="p155toggle" class="secondary wide" type="button">Show Project 155 progress</button><div id="p155progress" hidden><h2>Project 155 progress</h2><p id="p155summary"></p><label>Training week range<select id="p155range"><option value="52">All recorded weeks</option><option value="12">Last 12 training weeks</option><option value="4">Last 4 training weeks</option></select></label><label>Exercise<select id="p155exercise"><option value="">All muscle groups</option></select></label><p class="muted">Only logged sets count. Load × reps uses the entered load (per hand for paired dumbbells); it is a training-volume index, not a strength measurement. Machine and cable loads vary. Daily charts show all dates.</p><div id="p155charts"></div><details><summary>Logged set history</summary><div id="p155history"></div></details></div></div><div id="p155workout"></div><div class="card"><h3>Daily nutrition & recovery</h3><label>Date<input type="date" id="p155date"></label><div id="p155daily" class="p155row"></div><p>Prioritize lunch, afternoon protein and dinner. Salmon, skinless chicken, beans, vegetables and whole grains. Work toward seven hours of sleep.</p><button id="p155export" class="secondary wide">Export Project 155 backup</button></div></section></main>
 
 <div id="restTimerPanel" class="rest-timer-panel hidden">
   <div><span>Rest timer</span><strong id="restTimerDisplay">0:00</strong></div>
@@ -165,5 +165,5 @@
 <button data-screen="project155Screen"><span>◆</span>155</button>
 <button data-screen="settingsScreen"><span>⚙</span>Settings</button>
 </nav>
-<script type="module" src="app.js?v=4.0.0"></script>
-<script src="project155.js?v=4.0.0"></script></body></html>
+<script type="module" src="app.js?v=4.0.1"></script>
+<script src="project155.js?v=4.0.1"></script></body></html>

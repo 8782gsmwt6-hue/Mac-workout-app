@@ -274,3 +274,5 @@ input,select,textarea{max-inline-size:100%;min-inline-size:0}
 @media(max-width:680px){.muscle-charts{grid-template-columns:minmax(0,1fr)}.muscle-chart-card{padding:12px}.muscle-range-label{max-width:none;flex:1 1 100%}}
 @media(min-width:681px){.muscle-dashboard-section{padding:18px}}
 .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.p155row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.p155row input{width:100%;min-width:0;box-sizing:border-box}.p155row label{font-size:12px;min-width:0}#p155daily{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.p155chart{margin:10px 0;min-width:0}.p155chart strong{font-size:22px}#p155history{max-height:360px;overflow:auto}#p155history p{font-size:12px;border-bottom:1px solid var(--line);padding:6px 0}#p155progress[hidden]{display:none}
