@@ -276,3 +276,27 @@ input,select,textarea{max-inline-size:100%;min-inline-size:0}
 .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.p155row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.p155row input{width:100%;min-width:0;box-sizing:border-box}.p155row label{font-size:12px;min-width:0}#p155daily{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 .p155chart{margin:10px 0;min-width:0}.p155chart strong{font-size:22px}#p155history{max-height:360px;overflow:auto}#p155history p{font-size:12px;border-bottom:1px solid var(--line);padding:6px 0}#p155progress[hidden]{display:none}
+
+/* v4.0.2: mobile-first layout; retain accessible pinch zoom. */
+@media (max-width: 620px) {
+  html,body {width:100%;min-width:0;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body {padding-top:0; padding-bottom:calc(92px + env(safe-area-inset-bottom));}
+  .app-header {top:0;padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+  main {width:100%;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));}
+  .screen,.card,.card *, .auth-card,.auth-card * {min-width:0;}
+  .card,.auth-card {overflow-wrap:anywhere;}
+  input:not([type=checkbox]):not([type=radio]),select,textarea,.set-row input,.set-row select,.muscle-exercise-select,.muscle-range-label select {font-size:16px!important;max-width:100%;min-height:44px;}
+  .set-row input,.set-row select,.p155row input {padding:5px 3px;}
+  .set-row {grid-template-columns:32px minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.2fr)!important;gap:4px;}
+  .set-row label {width:100%;}
+  .form-grid,.stats-grid,.cloud-detail,#p155daily {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .history-item {grid-template-columns:minmax(0,56px) minmax(0,1fr) minmax(0,auto);}
+  .bottom-nav {width:100%;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right));grid-template-columns:repeat(5,minmax(0,1fr));}
+  .bottom-nav button {min-width:0;min-height:44px;padding-inline:2px;}
+  .card svg,.card canvas,.card img {max-width:100%;}
+  .card svg {height:auto;}
+  .auth-gate {overflow-y:auto;align-items:safe center;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));}
+  .auth-card {max-width:100%;}
+  .p155row {gap:5px;}
+  #p155history {overflow-wrap:anywhere;}
+}
