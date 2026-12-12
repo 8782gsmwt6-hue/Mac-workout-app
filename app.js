@@ -15,7 +15,7 @@ import {
   getDoc,
   setDoc,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -45,6 +45,21 @@ function cloudDocRef(uid){
   return doc(db,"users",uid,"apps","macWorkout");
 }
 
+let p155Timer, p155Unsub, p155Busy=false,p155Again=false;
+function p155Status(t){document.getElementById('p155status').textContent=t;document.getElementById('p155CloudStatus').textContent=t;}
+function p155Ref(uid){return doc(db,'users',uid,'apps','project155');}
+async function sync155(){
+ if(!currentUser||!window.p155Data)return;
+ const uid=currentUser.uid,owner=localStorage.getItem('p155-owner');
+ if(owner&&owner!==uid){p155Status('Different account: local Project 155 data not uploaded');return;}
+ if(p155Busy){p155Again=true;return;}p155Busy=true;
+ try{localStorage.setItem('p155-owner',uid);p155Status('Project 155 syncing…');const local=window.p155Data();
+ const merged=await runTransaction(db,async tx=>{const ref=p155Ref(uid),snap=await tx.get(ref);const remote=snap.exists()?JSON.parse(snap.data().payload):{};const result=window.p155Merge(local,remote);tx.set(ref,{ownerUid:uid,payload:JSON.stringify(result),updatedAt:serverTimestamp()});return result;});
+ if(currentUser?.uid===uid){const latest=window.p155Data();window.p155Apply(window.p155Merge(latest,merged));p155Status(p155Again?'Project 155 changes pending':'Project 155 synced');if(document.getElementById('progressScreen').classList.contains('active'))renderProgress();}
+ }catch(e){p155Status('Project 155 cloud unavailable · local copy retained');}finally{p155Busy=false;if(p155Again){p155Again=false;window.p155CloudSave();}}
+}
+window.p155CloudSave=()=>{clearTimeout(p155Timer);p155Timer=setTimeout(sync155,700);};
+function connect155(user){if(p155Unsub)p155Unsub();if(!user){p155Status('Project 155 local only · signed out');return;}const owner=localStorage.getItem('p155-owner');if(owner&&owner!==user.uid){p155Status('Different account: local Project 155 data not uploaded');return;}p155Unsub=onSnapshot(p155Ref(user.uid),snap=>{if(snap.metadata.hasPendingWrites||snap.metadata.fromCache||p155Busy||!snap.exists())return;try{const remote=JSON.parse(snap.data().payload);window.p155Apply(window.p155Merge(window.p155Data(),remote));if(document.getElementById('progressScreen').classList.contains('active'))renderProgress();}catch{p155Status('Project 155 cloud read failed');}},()=>p155Status('Project 155 cloud access unavailable'));sync155();}
 function formatTime(timestamp){
   if(!timestamp) return "Never";
   return new Date(timestamp).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
@@ -599,7 +614,7 @@ function makeExercise(day,ex,i,editable){
    inp.disabled=!editable;
    inp.oninput=()=>{
      const wasEmpty=!saved.sets[s];
-     saved.sets[s]=inp.value;
+     saved.sets[s]=inp.value;if(Number(inp.value)>0&&!saved.loggedDate)saved.loggedDate=localDateKey();
      saved.exerciseName=ex.name;
      state.logs[logKey]=saved;
      saveState();
@@ -771,13 +786,14 @@ function val(id){return document.getElementById(id).value}
 // Pull-ups and push-ups have their own rep-only charts; back/chest charts do not include them.
 const MUSCLE_GROUPS = [
  {id:'chest',name:'Chest',kind:'weighted',exercises:['Incline DB Bench Press','Flat DB Bench Press','Single-Arm High-to-Low Pulley Fly']},
- {id:'shoulders',name:'Shoulders',kind:'weighted',exercises:['Seated DB Shoulder Press','DB Lateral Raise','DB Rear Delt Raise']},
- {id:'back',name:'Back',kind:'weighted',exercises:['Chest-Supported DB Row','Pulley Straight-Arm Pulldown']},
- {id:'biceps',name:'Biceps',kind:'weighted',exercises:['DB Curl']},
- {id:'triceps',name:'Triceps',kind:'weighted',exercises:['Overhead DB Triceps Extension']},
+ {id:'shoulders',name:'Shoulders',kind:'weighted',exercises:['Seated DB Shoulder Press','DB Lateral Raise','Cable Lateral Raise','Cable Face Pull','DB Rear Delt Raise']},
+ {id:'back',name:'Back',kind:'weighted',exercises:['Chest-Supported DB Row','Pulley Straight-Arm Pulldown','Cable Lat Pulldown','Seated Cable Row']},
+ {id:'biceps',name:'Biceps',kind:'weighted',exercises:['DB Curl','EZ Bar Curl','DB Hammer Curl']},
+ {id:'triceps',name:'Triceps',kind:'weighted',exercises:['Overhead DB Triceps Extension','Cable Triceps Pushdown','Cable Triceps Extension']},
  {id:'pullups',name:'Pull-ups',kind:'reps',exercises:['Pull-Up']},
  {id:'pushups',name:'Push-ups',kind:'reps',exercises:['Push-Up','Push-Up Finisher']},
- {id:'legs',name:'Legs',kind:'weighted',exercises:['Goblet Squat','DB Romanian Deadlift','Stationary Reverse Lunge','Standing DB Calf Raise','Farmer Carry']}
+ {id:'legs',name:'Legs',kind:'weighted',exercises:['Goblet Squat','DB Romanian Deadlift','Stationary Reverse Lunge','Standing DB Calf Raise','Farmer Carry','Reverse Lunge','DB Calf Raise','Leg Press','Seated Leg Curl','Leg Extension','Hip Thrust','Calf Raise']},
+ {id:'core',name:'Core',kind:'reps',exercises:['Dead Bug','Bird Dog','Pallof Press']}
 ];
 const muscleSelections={};
 let muscleRange='all';
@@ -785,27 +801,37 @@ function muscleValueLabel(number,kind){
  const value=Math.round(number);
  return `${value.toLocaleString()} ${kind==='reps'?'reps':'lb'}`;
 }
-function muscleSeries(group,selected){
- const results=new Map();
- for(const block of allBlockSnapshots()){
-  for(let week=1;week<=16;week++){
-   const key=`${block.number}-${week}`;
-   for(const day of DAYS){
-    for(const ex of programForWeek(week)[day].exercises){
-     if(!group.exercises.includes(ex.name) || (selected && ex.name!==selected))continue;
-     const log=block.logs?.[keyForWeek(week,day,ex.name)];
-     if(!hasCompletedSets(log) || log.skipped)continue;
-     const number=group.kind==='reps'?completedReps(log):liftVolume(log);
-     if(!(number>0))continue;
-     const old=results.get(key)||{block:Number(block.number),week,value:0,sets:0};
-     old.value+=number;
-     old.sets+=(log.sets||[]).filter(v=>Number(v)>0).length;
-     results.set(key,old);
-    }
-   }
-  }
+let unifiedScope='all';
+function localDateKey(d=new Date()){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function unifiedRows(){
+ const rows=[];
+ for(const b of allBlockSnapshots())for(const [k,l] of Object.entries(b.logs||{})){
+  if(!hasCompletedSets(l)||l.skipped)continue;
+  const [w,day,slug]=k.split('|');const e=[...Object.values(PROGRAM),...Object.values(ATHLETIC_PROGRAM)].flatMap(d=>d.exercises).find(e=>keyForWeek(w,day,e.name)===k);if(!e)continue;
+  l.sets.forEach((r,i)=>{if(Number(r)>0){const raw=perSetLoad(l,i),n=Number(String(raw).match(/\d+(?:\.\d+)?/)?.[0]);rows.push({source:'legacy',block:Number(b.number),week:Number(w),day,name:e.name,date:l.loggedDate||(b.summaries?.[`${w}|${day}`]?.createdAt?localDateKey(new Date(b.summaries[`${w}|${day}`].createdAt)):''),reps:Number(r),load:Number.isFinite(n)&&n>0?n:null});}});
  }
- return [...results.values()].sort((a,b)=>a.block-b.block||a.week-b.week);
+ for(const r of window.project155Records?.()||[])rows.push({...r,source:'155',block:0,day:r.day==='Sunday home'?'Sunday':r.day});
+ return rows.filter(r=>unifiedScope==='all'||r.source===unifiedScope);
+}
+function period(r){if(r.date)return localMondayKey(new Date(r.date+'T12:00:00'));return r.source==='155'?`155 W${r.week}`:`B${r.block} W${r.week}`;}
+function muscleSeries(group,selected,metric='volume'){
+ const results=new Map();
+ for(const r of unifiedRows()){
+  if(!group.exercises.includes(r.name)||(selected&&r.name!==selected))continue;
+  const v=group.kind==='reps'||metric==='reps'?r.reps:metric==='load'?r.load:r.load===null?null:r.load*r.reps;
+  if(v===null||!(v>0))continue;
+  const key=period(r),old=results.get(key)||{source:r.source,block:r.block,week:r.week,label:key,value:0,sets:0};
+  old.value=metric==='load'&&group.kind!=='reps'?Math.max(old.value,v):old.value+v;old.sets++;results.set(key,old);
+ }
+ return [...results.values()].sort((a,b)=>{const ad=/^\d{4}-/.test(a.label),bd=/^\d{4}-/.test(b.label);return ad&&bd?a.label.localeCompare(b.label):ad-bd||(a.source==='155')-(b.source==='155')||a.block-b.block||a.week-b.week;});
+}
+function unifiedAdherence(){
+ const rows=unifiedRows(),strength=r=>r.source==='155'?['Tuesday','Thursday','Saturday','Sunday'].includes(r.day):['Monday','Tuesday','Thursday','Saturday'].includes(r.day);
+ const sessions=new Set(rows.filter(strength).map(r=>`${r.source}|${r.block}|${r.week}|${r.day}`));
+ const weeks=new Map();for(const r of rows.filter(strength)){const k=`${r.source}|${r.block}|${r.week}`;weeks.set(k,r);}
+ const maxima=new Map();for(const r of weeks.values()){const k=r.source==='155'?'155':`B${r.block}`;maxima.set(k,Math.max(maxima.get(k)||0,r.week));}
+ const planned=[...maxima.values()].reduce((n,w)=>n+4*w,0);
+ const dated=rows.filter(r=>strength(r)&&r.date), current=localMondayKey();const calendar=new Map();for(const r of dated){const k=localMondayKey(new Date(r.date+'T12:00:00'));if(!calendar.has(k))calendar.set(k,new Set());calendar.get(k).add(r.date+'|'+r.source+'|'+r.block+'|'+r.week+'|'+r.day);}const first=[...calendar.keys()].sort()[0];let elapsed=0,done=0;if(first){for(let d=new Date(first+'T12:00:00');localDateKey(d)<current;d.setDate(d.getDate()+7)){elapsed++;done+=Math.min(4,calendar.get(localDateKey(d))?.size||0);}}return {sessions:sessions.size,planned,weeks:weeks.size,elapsed,done,current:calendar.get(current)?.size||0,undated:rows.filter(r=>strength(r)&&!r.date).length};
 }
 function svgNode(tag,attrs={},value){
  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -815,7 +841,7 @@ function svgNode(tag,attrs={},value){
 }
 function drawMuscleSparkline(host,points,kind){
  host.replaceChildren();
- const svg=svgNode('svg',{viewBox:'0 0 320 135',class:'muscle-chart-visual',role:'img','aria-label':`${points.length} logged training weeks: ${points.map(p=>`Block ${p.block}, week ${p.week}: ${muscleValueLabel(p.value,kind)}`).join('; ')}`});
+ const svg=svgNode('svg',{viewBox:'0 0 320 135',class:'muscle-chart-visual',role:'img','aria-label':`${points.length} logged training weeks: ${points.map(p=>`${p.label}: ${muscleValueLabel(p.value,kind)}`).join('; ')}`});
  const x0=48,x1=308,y0=13,y1=107;
  svg.appendChild(svgNode('line',{x1:x0,y1:y1,x2:x1,y2:y1,class:'axis'}));
  const vals=points.map(p=>p.value),max=Math.max(...vals,1),min=Math.min(0,...vals);
@@ -833,12 +859,12 @@ function drawMuscleSparkline(host,points,kind){
  }
  points.forEach((p,i)=>{
   const dot=svgNode('circle',{cx:X(i),cy:Y(p.value),r:4.2,class:'trend-dot'});
-  dot.appendChild(svgNode('title',{},`Block ${p.block} · Week ${p.week}: ${muscleValueLabel(p.value,kind)}`));
+  dot.appendChild(svgNode('title',{},`${p.label}: ${muscleValueLabel(p.value,kind)}`));
   svg.appendChild(dot);
  });
  const show=points.length===1?[0]:[0,points.length-1];
  for(const i of show){
-  const p=points[i];svg.appendChild(svgNode('text',{x:X(i),y:128,'text-anchor':i===0&&points.length>1?'start':i===points.length-1&&points.length>1?'end':'middle'},`B${p.block} W${p.week}`));
+  const p=points[i];svg.appendChild(svgNode('text',{x:X(i),y:128,'text-anchor':i===0&&points.length>1?'start':i===points.length-1&&points.length>1?'end':'middle'},p.label));
  }
  host.appendChild(svg);
 }
@@ -847,12 +873,14 @@ function renderMuscleCharts(){
  host.replaceChildren();
  MUSCLE_GROUPS.forEach(group=>{
   const selected=muscleSelections[group.id]||'';
-  let points=muscleSeries(group,selected);
+  const metric=selected?(muscleSelections[group.id+'Metric']||'load'):'volume';
+  const kind=group.kind==='reps'||metric==='reps'?'reps':'weighted';
+  let points=muscleSeries(group,selected,metric);
   if(muscleRange!=='all')points=points.slice(-Number(muscleRange));
   const card=document.createElement('section');card.className='muscle-chart-card';
   const heading=document.createElement('div');heading.className='muscle-chart-head';
   const label=document.createElement('div');const title=document.createElement('strong');title.textContent=group.name;
-  const unit=document.createElement('div');unit.className='muscle-chart-unit';unit.textContent=group.kind==='reps'?'Total clean reps per logged week':'Total lifted volume per logged week';
+  const unit=document.createElement('div');unit.className='muscle-chart-unit';unit.textContent=kind==='reps'?'Total reps per logged week':metric==='load'?'Heaviest entered load per week':'Entered load × reps per logged week';
   label.append(title,unit);heading.append(label);card.append(heading);
   const select=document.createElement('select');select.className='muscle-exercise-select';
   select.setAttribute('aria-label',`Filter ${group.name} by exercise`);
@@ -861,15 +889,16 @@ function renderMuscleCharts(){
   select.value=selected;
   select.onchange=()=>{muscleSelections[group.id]=select.value;renderMuscleCharts();};
   card.append(select);
+  if(selected&&group.kind!=='reps'){const m=document.createElement('select');m.setAttribute('aria-label','Exercise metric');for(const [v,t] of [['load','Heaviest load'],['reps','Total reps'],['volume','Load × reps']])m.append(new Option(t,v));m.value=metric;m.onchange=()=>{muscleSelections[group.id+'Metric']=m.value;renderMuscleCharts()};card.append(m);}
   if(points.length){
    const first=points[0].value,last=points.at(-1).value,delta=(last/first-1)*100;
-   const value=document.createElement('div');value.className='muscle-chart-value';value.textContent=muscleValueLabel(last,group.kind);
+   const value=document.createElement('div');value.className='muscle-chart-value';value.textContent=muscleValueLabel(last,kind);
    const diff=document.createElement('div');diff.className='muscle-chart-delta'+(delta>0?' positive':delta<0?' negative':'');
    diff.textContent=points.length===1?'First logged week · need another for a trend':`${delta>0?'+':''}${Math.round(delta)}% vs first displayed logged week · ${points.length} data points`;
    const graph=document.createElement('div');card.append(value,diff,graph);
-   drawMuscleSparkline(graph,points,group.kind);
+   drawMuscleSparkline(graph,points,kind);
    const foot=document.createElement('div');foot.className='muscle-chart-foot';
-   foot.textContent=`Latest: Block ${points.at(-1).block}, Week ${points.at(-1).week} · ${points.at(-1).sets} recorded sets`;
+   foot.textContent=`Latest: ${points.at(-1).label} · ${points.at(-1).sets} recorded sets`;
    card.append(foot);
   }else{
    const empty=document.createElement('div');empty.className='muscle-chart-empty';empty.textContent='No completed sets logged for this category yet. Your graph will appear after your first workout.';card.append(empty);
@@ -878,12 +907,16 @@ function renderMuscleCharts(){
  });
 }
 function renderProgress(){
+ const scope=document.getElementById("unifiedScope");scope.onchange=()=>{unifiedScope=scope.value;renderProgress()};
+ document.getElementById("unifiedHistory").textContent=unifiedRows().slice(-30).reverse().map(r=>`${period(r)} · ${r.day} · ${r.name} · ${r.load??"—"} lb × ${r.reps}`).join("\n");
  renderWeeklyTracker();
  renderMuscleCharts();
- const finished=allBlockSnapshots().reduce((n,b)=>n+Object.keys(b.finished||{}).filter(k=>b.finished[k]).length,0),planned=((state.blockNumber-1)*16+state.currentWeek)*4;
- document.getElementById("statWorkouts").textContent=finished;
- document.getElementById("statAdherence").textContent=`${Math.min(100,Math.round(finished/Math.max(1,planned)*100))}%`;
- const checks=allBlockSnapshots().flatMap(b=>Object.entries(b.checkins||{}).map(([w,c])=>[`${b.number}-${String(w).padStart(2,"0")}`,c])).sort((a,b)=>a[0].localeCompare(b[0]));const latest=checks.at(-1)?.[1]||{};
+ const a=unifiedAdherence();
+ document.getElementById('statWorkouts').textContent=a.sessions;
+ document.getElementById('statAdherence').textContent=a.planned?`${Math.round(a.sessions/a.planned*100)}%`:'—';
+ document.getElementById('unifiedAdherenceNote').textContent=`${a.sessions} of ${a.planned} planned strength sessions through last logged training week; ${a.weeks} weeks with activity. Partial sessions count; current week may be incomplete. Calendar adherence: ${a.elapsed?Math.round(a.done/(4*a.elapsed)*100)+"% across "+a.elapsed+" completed calendar weeks":"not enough dated history"}. This week: ${a.current}/4 sessions. ${a.undated} undated strength sets excluded from calendar adherence.`;
+ const checks=[...(unifiedScope==='155'?[]:allBlockSnapshots().flatMap(b=>Object.entries(b.checkins||{}).map(([w,c])=>[c.date?localDateKey(new Date(c.date)):`B${b.number}-${String(w).padStart(2,"0")}`,c]))),...(unifiedScope==='legacy'?[]:Object.entries(window.p155Data?.().daily||{}))].sort((a,b)=>Number(/^\d{4}-/.test(a[0]))-Number(/^\d{4}-/.test(b[0]))||a[0].localeCompare(b[0]));
+ const pr=new Map();for(const r of unifiedRows()){const x=pr.get(r.name)||{load:0,reps:0};x.load=Math.max(x.load,r.load||0);x.reps=Math.max(x.reps,r.reps);pr.set(r.name,x);}document.getElementById('unifiedPR').textContent=[...pr].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,v])=>`${n}: ${v.load?v.load+' lb · ':''}${v.reps} best recorded reps`).join('\n');const latest={weight:checks.filter(x=>Number(x[1].weight)>0).at(-1)?.[1].weight,waist:checks.filter(x=>Number(x[1].waist)>0).at(-1)?.[1].waist};
  document.getElementById("statWeight").textContent=latest.weight?latest.weight+" lb":"—";document.getElementById("statWaist").textContent=latest.waist?latest.waist+' in':"—";
  const cur=state.checkins[state.currentWeek]||{};for(const id of ["bodyWeight","waist","sleep","energy","soreness","weeklyNotes"])document.getElementById(id).value=cur[{bodyWeight:"weight",waist:"waist",sleep:"sleep",energy:"energy",soreness:"soreness",weeklyNotes:"notes"}[id]]||"";
  const h=document.getElementById("historyList");h.innerHTML="";
@@ -938,7 +971,7 @@ function init(){
  document.getElementById("restTimerStopBtn").onclick=stopRestTimer;
  document.getElementById("closeSummaryBtn").onclick=()=>document.getElementById("workoutSummaryModal").classList.add("hidden");document.getElementById("saveCheckinBtn").onclick=saveCheckin;document.getElementById("exportBtn").onclick=exportData;
  document.getElementById("importInput").onchange=e=>e.target.files[0]&&importData(e.target.files[0]);document.getElementById("resetBtn").onclick=clearAllWorkoutData;
- renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=4.0.2",{updateViaCache:"none"}).catch(()=>{});
+ renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=4.0.4",{updateViaCache:"none"}).catch(()=>{});
 }
 
 
@@ -1066,7 +1099,7 @@ function bindCloudUi(){
   });
 
   document.getElementById("syncNowBtn").addEventListener("click",()=>{
-    reconcileNow().catch(()=>setSyncStatus(navigator.onLine?"Sync error":"Offline",navigator.onLine?"bad":"warn"));
+    sync155();reconcileNow().catch(()=>setSyncStatus(navigator.onLine?"Sync error":"Offline",navigator.onLine?"bad":"warn"));
   });
 
   document.getElementById("signOutBtn").addEventListener("click",()=>signOut(auth));
@@ -1080,7 +1113,7 @@ setPersistence(auth,browserLocalPersistence)
   .catch(()=>{})
   .finally(()=>{
     onAuthStateChanged(auth,user=>{
-      currentUser=user;
+      currentUser=user;connect155(user);
       const gate=document.getElementById("authGate");
       const account=document.getElementById("accountEmail");
       const signInBtn=document.getElementById("signInBtn");
@@ -1109,6 +1142,6 @@ setPersistence(auth,browserLocalPersistence)
   });
 
 window.addEventListener("online",()=>{
-  if(currentUser) reconcileNow().catch(()=>setSyncStatus("Sync error","bad"));
+  if(currentUser) sync155();if(currentUser) reconcileNow().catch(()=>setSyncStatus("Sync error","bad"));
 });
 window.addEventListener("offline",()=>setSyncStatus("Offline","warn"));
