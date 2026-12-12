@@ -1,4 +1,4 @@
-const CACHE='mac-workout-shell-v4.0.6';
+const CACHE='mac-workout-shell-v4.0.7';
 const SHELL=['./','./index.html','./styles.css','./app.js','./project155.js','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('mac-workout-shell-')&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim();});
