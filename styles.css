@@ -300,3 +300,7 @@ input,select,textarea{max-inline-size:100%;min-inline-size:0}
   .p155row {gap:5px;}
   #p155history {overflow-wrap:anywhere;}
 }
+
+[hidden]{display:none!important} #roadmap155 button[aria-pressed="true"]{outline:3px solid #3467df;outline-offset:-3px} .program-heading .badge{white-space:nowrap;flex-shrink:0}
+
+.program-week-tile.p155-partial{background:#fff4d5;border-color:#e8c77a;color:#865a0b}.program-week-tile small{font-size:11px}.dark .program-week-tile.p155-partial{background:#493a1a;color:#ffdc91;border-color:#826529}

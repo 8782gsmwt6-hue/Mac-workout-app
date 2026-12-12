@@ -28,6 +28,8 @@ function progress(){const host=$('p155charts');host.replaceChildren();const all=
 function initProgress(){const sel=$('p155exercise');for(const e of catalog){const o=el('option',e.name,sel);o.value=e.name}$('p155range').onchange=progress;sel.onchange=progress;$('p155toggle').onclick=()=>{const p=$('p155progress');p.hidden=!p.hidden;$('p155toggle').textContent=p.hidden?'Show Project 155 progress':'Hide Project 155 progress';if(!p.hidden)progress()};}
 
 window.project155Records=records;
+window.p155Plan=()=>({days,phase,count});
+window.p155Open=(w,d)=>{s.week=w;s.day=d;save();render();};
 window.p155Data=()=>JSON.parse(JSON.stringify(s));
 window.p155Apply=(remote)=>{s={...fresh(),...remote};baseline=JSON.parse(JSON.stringify(s));localStorage.setItem(key,JSON.stringify(s));if(!document.activeElement?.closest('#project155Screen')){render();daily();if(!$('p155progress').hidden)progress()}};
 window.p155Merge=(local,remote)=>{const out={...local,versions:{...remote.versions,...local.versions}};for(const group of ['logs','daily','dates']){out[group]={...remote[group],...local[group]};for(const k of Object.keys(remote[group]||{})){const v=group+'|'+k;if(!(k in (local[group]||{}))||Number(remote.versions?.[v]||0)>Number(local.versions?.[v]||0)){out[group][k]=remote[group][k];out.versions[v]=remote.versions?.[v]||0}}}return out};

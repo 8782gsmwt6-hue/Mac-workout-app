@@ -1,0 +1,2 @@
+# v4.0.6
+Both Program and Progress default to Combined on a fresh page load. Each can independently select 155 or 16W. Combined Program shows both roadmaps separately to preserve their distinct week numbering. Project 155 tiles show logged strength sessions out of four and a seven-day overview. A check indicates all four sessions have at least one logged set, not full exercise completion. No storage or Firebase schema changes. Export both backups before deploying. Live Firebase and iPhone tests remain outstanding.

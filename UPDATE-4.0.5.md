@@ -1,0 +1,1 @@
+Program defaults to Project 155, with 16W selector. Progress shows both weekly trackers and histories by filter. Navigation: 16W, 155, Program, Progress, Settings. No storage or cloud schema changes. Back up both programs before replacing root files. Live Firebase and iPhone testing outstanding.
