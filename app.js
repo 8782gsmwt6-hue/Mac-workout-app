@@ -910,6 +910,7 @@ function renderMuscleCharts(){
 }
 function renderProgress(){
  render155Tracker();
+ renderBodyweight41();
  const scope=document.getElementById("unifiedScope");scope.onchange=()=>{unifiedScope=scope.value;renderProgress()};
  document.getElementById("unifiedHistory").textContent=unifiedRows().slice(-30).reverse().map(r=>`${period(r)} · ${r.day} · ${r.name} · ${r.load??"—"} lb × ${r.reps}`).join("\n");
  renderWeeklyTracker();
@@ -974,7 +975,7 @@ function init(){
  document.getElementById("restTimerStopBtn").onclick=stopRestTimer;
  document.getElementById("closeSummaryBtn").onclick=()=>document.getElementById("workoutSummaryModal").classList.add("hidden");document.getElementById("saveCheckinBtn").onclick=saveCheckin;document.getElementById("exportBtn").onclick=exportData;
  document.getElementById("importInput").onchange=e=>e.target.files[0]&&importData(e.target.files[0]);document.getElementById("resetBtn").onclick=clearAllWorkoutData;
- renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=4.0.7",{updateViaCache:"none"}).catch(()=>{});
+ renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=4.1.0",{updateViaCache:"none"}).catch(()=>{});
 }
 
 
@@ -1115,7 +1116,7 @@ function render155Roadmap(){
  const sel=document.getElementById('roadmapScope'),host=document.getElementById('roadmap155'),legacy=document.getElementById('roadmapLegacy');if(!sel||!window.p155Plan)return;
  sel.onchange=render155Roadmap;legacy.hidden=sel.value==='155';host.hidden=sel.value==='legacy';if(host.hidden)return;
  const data=window.p155Data(),plan=window.p155Plan(),rows=window.project155Records(),w=roadmapWeek??(window.p155CurrentWeek?.()??data.week);host.replaceChildren();
- const c=ui155('div',null,host);c.className='card';ui155('h2',`Project 155 · Week ${w} of 52`,c);ui155('p',plan.phase(w)[0]+' · '+plan.count(w)+' sets per exercise',c);
+ const c=ui155('div',null,host);c.className='card';ui155('h2',`Project 155 · Week ${w} of 52`,c);ui155('p',plan.phase(w)[0]+' · '+'individual exercise prescriptions',c);
  const grid=ui155('div',null,c);grid.className='program-week-grid';
  for(let i=1;i<=52;i++){
   const n=new Set(rows.filter(r=>r.week===i).map(r=>r.day==='Sunday home'?'Sunday':r.day)).size;
@@ -1130,7 +1131,7 @@ function render155Roadmap(){
   const cell=ui155('div',null,weekly);cell.className='week-day '+(logged?'week-day-partial':planned?'week-day-empty':'week-day-recovery');ui155('span',d.slice(0,3),cell).className='week-day-label';ui155('span',logged?'●':planned?'○':'–',cell).className='week-day-icon';ui155('span',logged?'Logged':planned?'Empty':'Rest',cell).className='week-day-caption';
  }
  const back=ui155('button','Return to selected training week',c);back.className='secondary wide';back.onclick=()=>{roadmapWeek=null;render155Roadmap();};
- for(const d of Object.keys(plan.days)){const card=ui155('div',null,host);card.className='card';ui155('h3',d+(d==='Sunday'?' · Planet Fitness':' · Home'),card);for(const e of plan.days[d])ui155('p',`${e.name} · ${plan.count(w)} × ${e.lo}–${e.hi}`,card);const b=ui155('button','Open workout in 155',card);b.className='primary wide';b.onclick=()=>{window.p155Open(w,d);showScreen('project155Screen','155');};if(d==='Sunday'){const b=ui155('button','Use home alternative',card);b.className='secondary wide';b.onclick=()=>{window.p155Open(w,'Sunday home');showScreen('project155Screen','155');};}}
+ for(const d of Object.keys(plan.days)){const card=ui155('div',null,host);card.className='card';ui155('h3',d+(d==='Sunday'?' · Planet Fitness':' · Home'),card);for(const e of plan.planFor(w,d))ui155('p',`${e.name} · ${e.n} × ${e.lo}–${e.hi}`,card);const b=ui155('button','Open workout in 155',card);b.className='primary wide';b.onclick=()=>{window.p155Open(w,d);showScreen('project155Screen','155');};if(d==='Sunday'){const b=ui155('button','Use home alternative',card);b.className='secondary wide';b.onclick=()=>{window.p155Open(w,'Sunday home');showScreen('project155Screen','155');};}}
 }
 function render155Tracker(){const host=document.getElementById('progress155Tracker');if(!host||!window.p155Data)return;host.hidden=unifiedScope==='legacy';document.getElementById('progressWeeklyTracker').hidden=unifiedScope==='155';document.getElementById('bodyWeight').closest('.card').hidden=unifiedScope==='155';if(host.hidden)return;const data=window.p155Data(),w=tracker155Week??(window.p155CurrentWeek?.()??data.week),rows=window.project155Records().filter(r=>r.week===w);host.replaceChildren();ui155('div','PROJECT 155 · WEEKLY ACTIVITY',host).className='eyebrow';ui155('h3',`Week ${w} of 52`,host);const nav=ui155('div',null,host);nav.className='week-track-nav';for(const [label,target] of [['‹ Previous',w-1],['Selected week',null],['Next ›',w+1]]){const b=ui155('button',label,nav);b.disabled=target!==null&&(target<1||target>52);b.onclick=()=>{tracker155Week=target;render155Tracker();};}const grid=ui155('div',null,host);grid.className='week-track-days';let done=0;for(const d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']){const planned=['Tuesday','Thursday','Saturday','Sunday'].includes(d),logged=rows.some(r=>r.day.replace('Sunday home','Sunday')===d);if(planned&&logged)done++;const b=ui155('button',null,grid);b.className='week-day '+(logged?'week-day-partial':planned?'week-day-empty':'week-day-recovery');ui155('span',d.slice(0,3),b).className='week-day-label';ui155('span',logged?'●':planned?'○':'–',b).className='week-day-icon';ui155('span',logged?'Logged':planned?'Empty':'Rest',b).className='week-day-caption';b.onclick=()=>{window.p155Open(w,d);showScreen('project155Screen','155');};}ui155('p',`${done} of 4 planned strength sessions with logged sets. Empty does not mean missed.`,host).className='muted';}
 
@@ -1174,3 +1175,5 @@ window.addEventListener("online",()=>{
   if(currentUser) sync155();if(currentUser) reconcileNow().catch(()=>setSyncStatus("Sync error","bad"));
 });
 window.addEventListener("offline",()=>setSyncStatus("Offline","warn"));
+
+function renderBodyweight41(){const host=document.getElementById('bodyweight41');if(!host)return;host.replaceChildren();const rows=unifiedRows();ui155('h3','Bodyweight performance',host);for(const [name,base,goal,field] of [['Push-Up',20,60,'pushups'],['Pull-Up',4,15,'pullups']]){const normalize=x=>String(x).toLowerCase().replace(/[^a-z]/g,'').replace(/s$/,'');const rr=rows.filter(r=>normalize(r.name)===normalize(name));const tests=unifiedScope==='legacy'?[]:Object.values(window.p155Data?.().daily||{}).map(a=>Number(a[field])||0);const best=Math.max(0,...rr.map(r=>r.reps),...tests);ui155('p',`${name} · logged best ${best||'—'} / ${goal} reps · reported baseline ${base} · latest logged week ${rr.length?rr.at(-1).week:'—'}`,host);const bar=ui155('progress',null,host);bar.max=goal;bar.value=Math.min(goal,best);const latest=rr.at(-1);if(latest)ui155('p',`Latest program week total: ${rr.filter(r=>r.source===latest.source&&r.block===latest.block&&r.week===latest.week).reduce((a,r)=>a+r.reps,0)} reps`,host);}ui155('p','Test strict consecutive reps about every four weeks; enter results in 155 daily check-in. Logged best may be a training set, not a max test.',host).className='muted';}

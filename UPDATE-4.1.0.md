@@ -1,0 +1,2 @@
+# Adaptive hypertrophy
+One rebuild week, phase-specific exercise prescriptions, six-week recovery cadence, three bodyweight practice days, per-exercise RIR-based progression, machine/cable increase prompts, bodyweight bests and weekly totals in scoped Progress. Existing keys and cloud schema retained. Nutrition estimates are not automatic personalized adjustments. Historical exercise records retained; past workout prescriptions may display new targets. Back up both programs before deployment.

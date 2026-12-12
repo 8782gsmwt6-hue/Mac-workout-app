@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Mac Workout">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css?v=4.0.7">
+<link rel="stylesheet" href="styles.css?v=4.1.0">
 <title>Mac Workout</title>
 </head>
 <body>
@@ -64,7 +64,7 @@
   <button id="finishWorkoutBtn" class="primary wide">Finish workout</button>
 </section>
 
-<section id="programScreen" class="screen"><div class="card"><div class="eyebrow">TRAINING ROADMAPS · v4.0.7</div><label>Program<select id="roadmapScope"><option value="all" selected>Combined · both programs</option><option value="155">Project 155 · 52 weeks</option><option value="legacy">16W · Balanced Athletic</option></select></label></div><div id="roadmap155"></div><div id="roadmapLegacy" hidden>
+<section id="programScreen" class="screen"><div class="card"><div class="eyebrow">TRAINING ROADMAPS · v4.1.0</div><label>Program<select id="roadmapScope"><option value="all" selected>Combined · both programs</option><option value="155">Project 155 · 52 weeks</option><option value="legacy">16W · Balanced Athletic</option></select></label></div><div id="roadmap155"></div><div id="roadmapLegacy" hidden>
   <div class="card program-intro">
     <div class="eyebrow">BALANCED ATHLETIC TRAINING ROADMAP · 16W</div>
     <div class="program-heading"><div><h2 id="programBlockTitle">Block 1 · 16-week plan</h2><p class="muted" id="programPosition">Your active training cycle</p></div><span class="badge" id="programPhaseBadge">Current</span></div>
@@ -89,7 +89,7 @@
 
 <section id="progressScreen" class="screen">
 <div class="card"><div class="eyebrow">LIFETIME TRAINING</div><h2>Unified progress</h2><label>Program filter<select id="unifiedScope"><option value="all" selected>Combined · both programs</option><option value="155">Project 155</option><option value="legacy">16W · Balanced Athletic</option></select></label><p id="unifiedAdherenceNote" class="muted"></p><p id="p155CloudStatus" class="muted">Project 155 connecting…</p><details><summary>Personal bests (selected programs)</summary><div id="unifiedPR" style="white-space:pre-wrap"></div></details><p class="muted">Dated workouts are grouped by calendar week; undated older records appear first in program order. Entered dumbbell loads are per hand when logged that way; older ambiguous loads are not converted. Volume is a workload index, not muscle growth.</p><details><summary>Recent logged sets (selected programs)</summary><div id="unifiedHistory" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></details></div>
-  <div id="progress155Tracker" class="card"></div><div class="card weekly-card" id="progressWeeklyTracker" aria-label="Weekly workout tracker"></div>
+  <div id="bodyweight41" class="card"></div><div id="progress155Tracker" class="card"></div><div class="card weekly-card" id="progressWeeklyTracker" aria-label="Weekly workout tracker"></div>
   <div class="stats-grid">
     <div class="stat card"><span>Workouts</span><strong id="statWorkouts">0</strong></div>
     <div class="stat card"><span>Adherence</span><strong id="statAdherence">0%</strong></div>
@@ -166,5 +166,5 @@
 <button data-screen="progressScreen"><span>↗</span>Progress</button>
 <button data-screen="settingsScreen"><span>⚙</span>Settings</button>
 </nav>
-<script type="module" src="app.js?v=4.0.7"></script>
-<script src="project155.js?v=4.0.7"></script></body></html>
+<script type="module" src="app.js?v=4.1.0"></script>
+<script src="project155.js?v=4.1.0"></script></body></html>
