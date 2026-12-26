@@ -786,10 +786,10 @@ function val(id){return document.getElementById(id).value}
 // Each workout exercise belongs to one primary chart only to avoid double-counting.
 // Pull-ups and push-ups have their own rep-only charts; back/chest charts do not include them.
 const MUSCLE_GROUPS = [
- {id:'chest',name:'Chest',kind:'weighted',exercises:['Incline DB Bench Press','Flat DB Bench Press','Single-Arm High-to-Low Pulley Fly']},
+ {id:'chest',name:'Chest',kind:'weighted',exercises:['Incline DB Bench Press','Flat DB Bench Press','Single-Arm High-to-Low Pulley Fly','High-to-Low Cable Fly']},
  {id:'shoulders',name:'Shoulders',kind:'weighted',exercises:['Seated DB Shoulder Press','DB Lateral Raise','Cable Lateral Raise','Cable Face Pull','DB Rear Delt Raise']},
  {id:'back',name:'Back',kind:'weighted',exercises:['Chest-Supported DB Row','Pulley Straight-Arm Pulldown','Cable Lat Pulldown','Seated Cable Row']},
- {id:'biceps',name:'Biceps',kind:'weighted',exercises:['DB Curl','EZ Bar Curl','DB Hammer Curl']},
+ {id:'biceps',name:'Biceps',kind:'weighted',exercises:['DB Curl','EZ Bar Curl','DB Hammer Curl','Incline DB Curl']},
  {id:'triceps',name:'Triceps',kind:'weighted',exercises:['Overhead DB Triceps Extension','Cable Triceps Pushdown','Cable Triceps Extension']},
  {id:'pullups',name:'Pull-ups',kind:'reps',exercises:['Pull-Up']},
  {id:'pushups',name:'Push-ups',kind:'reps',exercises:['Push-Up','Push-Up Finisher']},
@@ -800,40 +800,99 @@ const muscleSelections={};
 let muscleRange='all';
 function muscleValueLabel(number,kind){
  const value=Math.round(number);
- return `${value.toLocaleString()} ${kind==='reps'?'reps':'lb'}`;
+ return `${value.toLocaleString()} ${kind==='reps'?'reps':kind==='volume'?'lb·reps':'lb'}`;
 }
 let unifiedScope='all';
 function localDateKey(d=new Date()){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let timelineLimit=8,exerciseSelected='',exerciseMetric='load',exerciseRange='all',muscleGrouping='day';
+function knownDate(date){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00'));}
+function rowOrder(a,b){const ad=knownDate(a.date),bd=knownDate(b.date);return Number(ad)-Number(bd)||(ad?a.date.localeCompare(b.date):0)||a.block-b.block||a.week-b.week||dayIndex(a.day)-dayIndex(b.day)||(a.setIndex??0)-(b.setIndex??0);}
+function dayIndex(day){return ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Sunday home'].indexOf(day);}
+function dateDisplay(date){return knownDate(date)?new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Date unavailable';}
+function dateShort(label){return knownDate(label)?new Date(label+'T12:00:00').toLocaleDateString('en-US',{month:'numeric',day:'numeric'}):label;}
+function sessionKey(r){return [r.source,r.block,r.week,r.day,knownDate(r.date)?r.date:'undated'].join('|');}
+function loggedSessions(rows){
+ const map=new Map();
+ for(const r of [...rows].sort(rowOrder)){
+  const k=sessionKey(r);if(!map.has(k))map.set(k,{source:r.source,block:r.block,week:r.week,day:r.day,date:knownDate(r.date)?r.date:'',rows:[]});map.get(k).rows.push(r);
+ }
+ return [...map.values()].reverse();
+}
+function programLabel(r){return r.source==='155'?'155 · Week '+r.week:'16W · Block '+r.block+' · Week '+r.week;}
+function setText(r){return (r.load!=null?r.load+' lb × ':'')+r.reps+' '+(r.unit==='seconds'?'sec':r.unit==='minutes'?'min':'reps')+(r.rir!=null?' · '+r.rir+' RIR':'');}
+function rangeRows(rows,days){const now=localDateKey(),from=new Date(now+'T12:00:00');from.setDate(from.getDate()-(days-1));const start=localDateKey(from);return rows.filter(r=>knownDate(r.date)&&r.date>=start&&r.date<=now);}
+function dashboardPoints(rows,metric,grouping='day'){
+ const map=new Map();
+ for(const r of rows){
+  const value=metric==='load'?r.load:metric==='volume'?(r.load!=null&&r.unit==='reps'?r.load*r.reps:null):r.unit==='reps'?r.reps:null;
+  if(value==null||!Number.isFinite(value)||value<=0)continue;
+  const label=knownDate(r.date)?(grouping==='week'?localMondayKey(new Date(r.date+'T12:00:00')):r.date):r.source==='155'?'155 W'+r.week:'B'+r.block+' W'+r.week;
+  const x=map.get(label)||{label,value:0,sets:0,source:r.source,block:r.block,week:r.week};
+  x.value=metric==='load'||metric==='bestReps'?Math.max(x.value,value):x.value+value;x.sets++;map.set(label,x);
+ }
+ return [...map.values()].sort((a,b)=>Number(knownDate(a.label))-Number(knownDate(b.label))||(knownDate(a.label)?a.label.localeCompare(b.label):a.block-b.block||a.week-b.week));
+}
+function statTile(host,label,value){const x=ui155('div',null,host);x.className='progress-mini';ui155('span',label,x);ui155('strong',String(value),x);}
+function renderProgressDashboard(rows){
+ const sessions=loggedSessions(rows),dated=sessions.filter(x=>x.date),latest=dated[0];
+ const host=document.getElementById('progressLatest');host.replaceChildren();
+ if(latest){const b=ui155('div',null,host);b.className='latest-workout';ui155('span',latest.date===localDateKey()?'Today’s logged workout':'Latest dated workout',b);ui155('strong',dateDisplay(latest.date),b);ui155('p',programLabel(latest)+' · '+latest.day+' · '+latest.rows.length+' logged sets',b);}
+ else ui155('p','No dated workouts yet. Undated logs remain in your history.',host).className='muted';
+ const recent=document.getElementById('progressRecent');recent.replaceChildren();ui155('h3','Last 7 calendar days',recent);
+ const rr=rangeRows(rows,7),ss=loggedSessions(rr),grid=ui155('div',null,recent);grid.className='progress-mini-grid';
+ statTile(grid,'Logged sessions',ss.length);statTile(grid,'Active days',new Set(rr.map(x=>x.date)).size);statTile(grid,'Sets logged',rr.length);statTile(grid,'Reps logged',rr.filter(x=>x.unit==='reps').reduce((n,x)=>n+x.reps,0).toLocaleString());
+ const week=ui155('div',null,recent);week.className='progress-day-strip';const now=new Date(localDateKey()+'T12:00:00');for(let n=6;n>=0;n--){const d=new Date(now);d.setDate(d.getDate()-n);const date=localDateKey(d),count=rr.filter(x=>x.date===date).length;const cell=ui155('div',null,week);cell.className='progress-day'+(count?' logged':'');ui155('span',d.toLocaleDateString('en-US',{weekday:'short'}),cell);ui155('strong',String(d.getDate()),cell);ui155('small',count?count+' sets':'—',cell);}
+ const timeline=document.getElementById('progressTimeline');timeline.replaceChildren();
+ if(!sessions.length)ui155('p','No logged workouts for this program yet.',timeline).className='muted';
+ for(const x of sessions.slice(0,timelineLimit)){
+  const item=ui155('details',null,timeline);item.className='progress-session';
+  const sum=ui155('summary',null,item);const head=ui155('div',null,sum);ui155('strong',x.date?dateDisplay(x.date):'Undated workout',head);ui155('span',programLabel(x)+' · '+x.day,head);const counts=ui155('span',x.rows.length+' sets',sum);counts.className='progress-session-count';
+  const exercises=new Map();for(const r of x.rows){if(!exercises.has(r.name))exercises.set(r.name,[]);exercises.get(r.name).push(r);}
+  for(const [name,rs] of exercises){const line=ui155('div',null,item);line.className='progress-session-exercise';ui155('strong',name,line);for(const [i,r] of rs.entries())ui155('p','Set '+(r.setIndex!=null?r.setIndex+1:i+1)+': '+setText(r),line).className='muted';}
+ }
+ if(sessions.length>timelineLimit){const more=ui155('button','Show more workouts ('+(sessions.length-timelineLimit)+' remaining)',timeline);more.className='secondary wide';more.onclick=()=>{timelineLimit+=8;renderProgressDashboard(rows);};}
+ renderExerciseProgress(rows);
+}
+function renderExerciseProgress(rows){
+ const host=document.getElementById('progressExercise');host.replaceChildren();
+ const names=[...new Set(rows.filter(r=>r.unit==='reps').map(r=>r.name))].sort((a,b)=>a.localeCompare(b));if(!names.length){ui155('p','Log an exercise to see its progression.',host).className='muted';return;}
+ if(!names.includes(exerciseSelected))exerciseSelected=[...rows].reverse().find(r=>names.includes(r.name))?.name||names[0];
+ const eLabel=ui155('label','Exercise',host),select=ui155('select',null,eLabel);for(const n of names)select.append(new Option(n,n));select.value=exerciseSelected;select.onchange=()=>{exerciseSelected=select.value;renderExerciseProgress(rows);};
+ const all=rows.filter(r=>r.name===exerciseSelected&&r.unit==='reps'),hasLoad=all.some(r=>r.load!=null);
+ if(!hasLoad&&(exerciseMetric==='load'||exerciseMetric==='volume'))exerciseMetric='bestReps';
+ const controls=ui155('div',null,host);controls.className='progress-controls';
+ const metric=ui155('select',null,ui155('label','Metric',controls));for(const [id,t] of [...(hasLoad?[['load','Heaviest load'],['volume','Load × reps']]:[]),['bestReps','Best set reps'],['reps','Total reps']])metric.append(new Option(t,id));metric.value=exerciseMetric;metric.onchange=()=>{exerciseMetric=metric.value;renderExerciseProgress(rows);};
+ const range=ui155('select',null,ui155('label','Range',controls));for(const [id,t] of [['all','All history'],['28','Last 28 days'],['90','Last 90 days']])range.append(new Option(t,id));range.value=exerciseRange;range.onchange=()=>{exerciseRange=range.value;renderExerciseProgress(rows);};
+ const rr=exerciseRange==='all'?all:rangeRows(all,Number(exerciseRange)),points=dashboardPoints(rr,exerciseMetric);
+ const unit=exerciseMetric==='load'?'load':exerciseMetric==='volume'?'volume':'reps';
+ if(!points.length){ui155('p','No recorded results in this range.',host).className='muted';return;}
+ const grid=ui155('div',null,host);grid.className='progress-mini-grid';statTile(grid,'Latest plotted',muscleValueLabel(points.at(-1).value,unit));statTile(grid,'Best plotted',muscleValueLabel(Math.max(...points.map(p=>p.value)),unit));statTile(grid,'Logged dates',points.length);const delta=points.at(-1).value-points[0].value;statTile(grid,'Change vs first',points.length>1?(delta>0?'+':'')+muscleValueLabel(delta,unit):'—');
+ const graph=ui155('div',null,host);drawMuscleSparkline(graph,points,unit);
+ const last=loggedSessions(rr)[0];if(last){const d=ui155('details',null,host);d.className='progress-session';ui155('summary','Latest sets · '+dateDisplay(last.date),d);for(const [i,r] of last.rows.entries())ui155('p','Set '+(r.setIndex!=null?r.setIndex+1:i+1)+': '+setText(r),d).className='muted';}
+}
 function unifiedRows(){
  const rows=[];
  for(const b of allBlockSnapshots())for(const [k,l] of Object.entries(b.logs||{})){
   if(!hasCompletedSets(l)||l.skipped)continue;
   const [w,day,slug]=k.split('|');const e=[...Object.values(PROGRAM),...Object.values(ATHLETIC_PROGRAM)].flatMap(d=>d.exercises).find(e=>keyForWeek(w,day,e.name)===k);if(!e)continue;
-  l.sets.forEach((r,i)=>{if(Number(r)>0){const raw=perSetLoad(l,i),n=Number(String(raw).match(/\d+(?:\.\d+)?/)?.[0]);rows.push({source:'legacy',block:Number(b.number),week:Number(w),day,name:e.name,date:l.loggedDate||(b.summaries?.[`${w}|${day}`]?.createdAt?localDateKey(new Date(b.summaries[`${w}|${day}`].createdAt)):''),reps:Number(r),load:Number.isFinite(n)&&n>0?n:null});}});
+  l.sets.forEach((r,i)=>{if(Number(r)>0){const raw=perSetLoad(l,i),n=Number(String(raw).match(/\d+(?:\.\d+)?/)?.[0]);rows.push({source:'legacy',block:Number(b.number),week:Number(w),day,name:e.name,date:l.loggedDate||(b.summaries?.[`${w}|${day}`]?.createdAt?localDateKey(new Date(b.summaries[`${w}|${day}`].createdAt)):''),reps:Number(r),load:Number.isFinite(n)&&n>0?n:null,setIndex:i,unit:/\bsec\b/i.test(e.reps)?'seconds':/\bmin\b/i.test(e.reps)?'minutes':'reps',rir:normalizedRir(l.setRirs?.[i])});}});
  }
- for(const r of window.project155Records?.()||[])rows.push({...r,source:'155',block:0,day:r.day==='Sunday home'?'Sunday':r.day});
- return rows.filter(r=>unifiedScope==='all'||r.source===unifiedScope);
+ for(const r of window.project155Records?.()||[])rows.push({...r,source:'155',block:0,unit:'reps',day:r.day});
+ return rows.filter(r=>unifiedScope==='all'||r.source===unifiedScope).sort(rowOrder);
 }
 window.p155LegacyBest=name=>{const rows=[];for(const b of allBlockSnapshots())for(const [k,l] of Object.entries(b.logs||{})){if(!hasCompletedSets(l)||l.skipped)continue;const [w,d]=k.split('|');if(k!==keyForWeek(w,d,name))continue;l.sets.forEach((r,i)=>{if(Number(r)>0){const n=Number(String(perSetLoad(l,i)).match(/\d+(?:\.\d+)?/)?.[0]);if(n>0)rows.push(n);}});}return rows.length?Math.max(...rows):null;};
-function period(r){if(r.date)return localMondayKey(new Date(r.date+'T12:00:00'));return r.source==='155'?`155 W${r.week}`:`B${r.block} W${r.week}`;}
+function period(r){if(knownDate(r.date))return muscleGrouping==='week'?localMondayKey(new Date(r.date+'T12:00:00')):r.date;return r.source==='155'?`155 W${r.week}`:`B${r.block} W${r.week}`;}
 function muscleSeries(group,selected,metric='volume'){
- const results=new Map();
- for(const r of unifiedRows()){
-  if(!group.exercises.includes(r.name)||(selected&&r.name!==selected))continue;
-  const v=group.kind==='reps'||metric==='reps'?r.reps:metric==='load'?r.load:r.load===null?null:r.load*r.reps;
-  if(v===null||!(v>0))continue;
-  const key=period(r),old=results.get(key)||{source:r.source,block:r.block,week:r.week,label:key,value:0,sets:0};
-  old.value=metric==='load'&&group.kind!=='reps'?Math.max(old.value,v):old.value+v;old.sets++;results.set(key,old);
- }
- return [...results.values()].sort((a,b)=>{const ad=/^\d{4}-/.test(a.label),bd=/^\d{4}-/.test(b.label);return ad&&bd?a.label.localeCompare(b.label):ad-bd||(a.source==='155')-(b.source==='155')||a.block-b.block||a.week-b.week;});
+ const rows=unifiedRows().filter(r=>group.exercises.includes(r.name)&&(!selected||r.name===selected));
+ return dashboardPoints(rows,group.kind==='reps'?'reps':metric,muscleGrouping);
 }
 function unifiedAdherence(){
- const rows=unifiedRows(),strength=r=>r.source==='155'?['Tuesday','Thursday','Saturday','Sunday'].includes(r.day):['Monday','Tuesday','Thursday','Saturday'].includes(r.day);
- const sessions=new Set(rows.filter(strength).map(r=>`${r.source}|${r.block}|${r.week}|${r.day}`));
+ const rows=unifiedRows(),strength=r=>r.source==='155'?['Tuesday','Thursday','Saturday','Sunday','Sunday home'].includes(r.day):['Monday','Tuesday','Thursday','Saturday'].includes(r.day);
+ const sessions=new Set(rows.filter(strength).map(r=>`${r.source}|${r.block}|${r.week}|${r.day==='Sunday home'?'Sunday':r.day}`));
  const weeks=new Map();for(const r of rows.filter(strength)){const k=`${r.source}|${r.block}|${r.week}`;weeks.set(k,r);}
  const maxima=new Map();for(const r of weeks.values()){const k=r.source==='155'?'155':`B${r.block}`;maxima.set(k,Math.max(maxima.get(k)||0,r.week));}
  const planned=[...maxima.values()].reduce((n,w)=>n+4*w,0);
- const dated=rows.filter(r=>strength(r)&&r.date), current=localMondayKey();const calendar=new Map();for(const r of dated){const k=localMondayKey(new Date(r.date+'T12:00:00'));if(!calendar.has(k))calendar.set(k,new Set());calendar.get(k).add(r.date+'|'+r.source+'|'+r.block+'|'+r.week+'|'+r.day);}const first=[...calendar.keys()].sort()[0];let elapsed=0,done=0;if(first){for(let d=new Date(first+'T12:00:00');localDateKey(d)<current;d.setDate(d.getDate()+7)){elapsed++;done+=Math.min(4,calendar.get(localDateKey(d))?.size||0);}}return {sessions:sessions.size,planned,weeks:weeks.size,elapsed,done,current:calendar.get(current)?.size||0,undated:rows.filter(r=>strength(r)&&!r.date).length};
+ const dated=rows.filter(r=>strength(r)&&knownDate(r.date)), current=localMondayKey();const calendar=new Map();for(const r of dated){const k=localMondayKey(new Date(r.date+'T12:00:00'));if(!calendar.has(k))calendar.set(k,new Set());calendar.get(k).add(r.date+'|'+r.source+'|'+r.block+'|'+r.week+'|'+r.day);}const first=[...calendar.keys()].sort()[0];let elapsed=0,done=0;if(first){for(let d=new Date(first+'T12:00:00');localDateKey(d)<current;d.setDate(d.getDate()+7)){elapsed++;done+=Math.min(4,calendar.get(localDateKey(d))?.size||0);}}return {sessions:sessions.size,planned,weeks:weeks.size,elapsed,done,current:calendar.get(current)?.size||0,undated:rows.filter(r=>strength(r)&&!knownDate(r.date)).length};
 }
 function svgNode(tag,attrs={},value){
  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -843,7 +902,7 @@ function svgNode(tag,attrs={},value){
 }
 function drawMuscleSparkline(host,points,kind){
  host.replaceChildren();
- const svg=svgNode('svg',{viewBox:'0 0 320 135',class:'muscle-chart-visual',role:'img','aria-label':`${points.length} logged training weeks: ${points.map(p=>`${p.label}: ${muscleValueLabel(p.value,kind)}`).join('; ')}`});
+ const svg=svgNode('svg',{viewBox:'0 0 320 135',class:'muscle-chart-visual',role:'img','aria-label':`${points.length} plotted dates or periods: ${points.map(p=>`${p.label}: ${muscleValueLabel(p.value,kind)}`).join('; ')}`});
  const x0=48,x1=308,y0=13,y1=107;
  svg.appendChild(svgNode('line',{x1:x0,y1:y1,x2:x1,y2:y1,class:'axis'}));
  const vals=points.map(p=>p.value),max=Math.max(...vals,1),min=Math.min(0,...vals);
@@ -866,7 +925,7 @@ function drawMuscleSparkline(host,points,kind){
  });
  const show=points.length===1?[0]:[0,points.length-1];
  for(const i of show){
-  const p=points[i];svg.appendChild(svgNode('text',{x:X(i),y:128,'text-anchor':i===0&&points.length>1?'start':i===points.length-1&&points.length>1?'end':'middle'},p.label));
+  const p=points[i];svg.appendChild(svgNode('text',{x:X(i),y:128,'text-anchor':i===0&&points.length>1?'start':i===points.length-1&&points.length>1?'end':'middle'},dateShort(p.label)));
  }
  host.appendChild(svg);
 }
@@ -876,13 +935,13 @@ function renderMuscleCharts(){
  MUSCLE_GROUPS.forEach(group=>{
   const selected=muscleSelections[group.id]||'';
   const metric=selected?(muscleSelections[group.id+'Metric']||'load'):'volume';
-  const kind=group.kind==='reps'||metric==='reps'?'reps':'weighted';
+  const kind=group.kind==='reps'||metric==='reps'?'reps':metric==='volume'?'volume':'load';
   let points=muscleSeries(group,selected,metric);
   if(muscleRange!=='all')points=points.slice(-Number(muscleRange));
   const card=document.createElement('section');card.className='muscle-chart-card';
   const heading=document.createElement('div');heading.className='muscle-chart-head';
   const label=document.createElement('div');const title=document.createElement('strong');title.textContent=group.name;
-  const unit=document.createElement('div');unit.className='muscle-chart-unit';unit.textContent=kind==='reps'?'Total reps per logged week':metric==='load'?'Heaviest entered load per week':'Entered load × reps per logged week';
+  const unit=document.createElement('div');unit.className='muscle-chart-unit';unit.textContent=(kind==='reps'?'Total reps':metric==='load'?'Heaviest entered load':'Entered load × reps')+(muscleGrouping==='week'?' per calendar week':' per workout date');
   label.append(title,unit);heading.append(label);card.append(heading);
   const select=document.createElement('select');select.className='muscle-exercise-select';
   select.setAttribute('aria-label',`Filter ${group.name} by exercise`);
@@ -896,11 +955,11 @@ function renderMuscleCharts(){
    const first=points[0].value,last=points.at(-1).value,delta=(last/first-1)*100;
    const value=document.createElement('div');value.className='muscle-chart-value';value.textContent=muscleValueLabel(last,kind);
    const diff=document.createElement('div');diff.className='muscle-chart-delta'+(delta>0?' positive':delta<0?' negative':'');
-   diff.textContent=points.length===1?'First logged week · need another for a trend':`${delta>0?'+':''}${Math.round(delta)}% vs first displayed logged week · ${points.length} data points`;
+   diff.textContent=points.length===1?'First plotted result · need another for a trend':`${delta>0?'+':''}${Math.round(delta)}% vs first displayed result · ${points.length} data points`;
    const graph=document.createElement('div');card.append(value,diff,graph);
    drawMuscleSparkline(graph,points,kind);
    const foot=document.createElement('div');foot.className='muscle-chart-foot';
-   foot.textContent=`Latest: ${points.at(-1).label} · ${points.at(-1).sets} recorded sets`;
+   foot.textContent=`Latest: ${dateDisplay(points.at(-1).label)==='Date unavailable'?points.at(-1).label:dateDisplay(points.at(-1).label)} · ${points.at(-1).sets} recorded sets`;
    card.append(foot);
   }else{
    const empty=document.createElement('div');empty.className='muscle-chart-empty';empty.textContent='No completed sets logged for this category yet. Your graph will appear after your first workout.';card.append(empty);
@@ -911,16 +970,19 @@ function renderMuscleCharts(){
 function renderProgress(){
  render155Tracker();
  renderBodyweight41();
- const scope=document.getElementById("unifiedScope");scope.onchange=()=>{unifiedScope=scope.value;renderProgress()};
- document.getElementById("unifiedHistory").textContent=unifiedRows().slice(-30).reverse().map(r=>`${period(r)} · ${r.day} · ${r.name} · ${r.load??"—"} lb × ${r.reps}`).join("\n");
+ const scope=document.getElementById("unifiedScope");scope.onchange=()=>{unifiedScope=scope.value;timelineLimit=8;renderProgress()};
+ const group=document.getElementById('muscleGrouping');group.onchange=()=>{muscleGrouping=group.value;renderMuscleCharts();};
+ const rangeControl=document.getElementById('muscleRange');rangeControl.onchange=()=>{muscleRange=rangeControl.value;renderMuscleCharts();};
+ renderProgressDashboard(unifiedRows());
+ document.getElementById("unifiedHistory").textContent=unifiedRows().slice(-30).reverse().map(r=>`${knownDate(r.date)?dateDisplay(r.date):'Undated · '+programLabel(r)} · ${r.day} · ${r.name} · ${setText(r)}`).join("\n");
  renderWeeklyTracker();
  renderMuscleCharts();
  const a=unifiedAdherence();
  document.getElementById('statWorkouts').textContent=a.sessions;
  document.getElementById('statAdherence').textContent=a.planned?`${Math.round(a.sessions/a.planned*100)}%`:'—';
- document.getElementById('unifiedAdherenceNote').textContent=`${a.sessions} of ${a.planned} planned strength sessions through last logged training week; ${a.weeks} weeks with activity. Partial sessions count; current week may be incomplete. Calendar adherence: ${a.elapsed?Math.round(a.done/(4*a.elapsed)*100)+"% across "+a.elapsed+" completed calendar weeks":"not enough dated history"}. This week: ${a.current}/4 sessions. ${a.undated} undated strength sets excluded from calendar adherence.`;
+ document.getElementById('unifiedAdherenceNote').textContent=`${a.sessions} of ${a.planned} planned strength sessions through last logged training week; ${a.weeks} weeks with activity. Partial sessions count; current week may be incomplete. Calendar adherence: ${a.elapsed?Math.round(a.done/(4*a.elapsed)*100)+"% across "+a.elapsed+" completed calendar weeks":"not enough dated history"}. This calendar week: ${a.current} logged strength sessions (4-session weekly goal). ${a.undated} undated strength sets excluded from calendar adherence.`;
  const checks=[...(unifiedScope==='155'?[]:allBlockSnapshots().flatMap(b=>Object.entries(b.checkins||{}).map(([w,c])=>[c.date?localDateKey(new Date(c.date)):`B${b.number}-${String(w).padStart(2,"0")}`,c]))),...(unifiedScope==='legacy'?[]:Object.entries(window.p155Data?.().daily||{}))].sort((a,b)=>Number(/^\d{4}-/.test(a[0]))-Number(/^\d{4}-/.test(b[0]))||a[0].localeCompare(b[0]));
- const pr=new Map();for(const r of unifiedRows()){const x=pr.get(r.name)||{load:0,reps:0};x.load=Math.max(x.load,r.load||0);x.reps=Math.max(x.reps,r.reps);pr.set(r.name,x);}document.getElementById('unifiedPR').textContent=[...pr].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,v])=>`${n}: ${v.load?v.load+' lb · ':''}${v.reps} best recorded reps`).join('\n');const latest={weight:checks.filter(x=>Number(x[1].weight)>0).at(-1)?.[1].weight,waist:checks.filter(x=>Number(x[1].waist)>0).at(-1)?.[1].waist};
+ const pr=new Map();for(const r of unifiedRows().filter(r=>r.unit==='reps')){const x=pr.get(r.name)||{load:0,repsAtLoad:0,reps:0};if(r.load!=null){if(r.load>x.load){x.load=r.load;x.repsAtLoad=r.reps;}else if(r.load===x.load)x.repsAtLoad=Math.max(x.repsAtLoad,r.reps);}x.reps=Math.max(x.reps,r.reps);pr.set(r.name,x);}document.getElementById('unifiedPR').textContent=[...pr].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,v])=>n+': '+(v.load?v.load+' lb × '+v.repsAtLoad+' reps at heaviest · ':'')+v.reps+' best recorded reps').join('\n');const latest={weight:checks.filter(x=>Number(x[1].weight)>0).at(-1)?.[1].weight,waist:checks.filter(x=>Number(x[1].waist)>0).at(-1)?.[1].waist};
  document.getElementById("statWeight").textContent=latest.weight?latest.weight+" lb":"—";document.getElementById("statWaist").textContent=latest.waist?latest.waist+' in':"—";
  const cur=state.checkins[state.currentWeek]||{};for(const id of ["bodyWeight","waist","sleep","energy","soreness","weeklyNotes"])document.getElementById(id).value=cur[{bodyWeight:"weight",waist:"waist",sleep:"sleep",energy:"energy",soreness:"soreness",weeklyNotes:"notes"}[id]]||"";
  const h=document.getElementById("historyList");h.innerHTML="";
@@ -975,7 +1037,7 @@ function init(){
  document.getElementById("restTimerStopBtn").onclick=stopRestTimer;
  document.getElementById("closeSummaryBtn").onclick=()=>document.getElementById("workoutSummaryModal").classList.add("hidden");document.getElementById("saveCheckinBtn").onclick=saveCheckin;document.getElementById("exportBtn").onclick=exportData;
  document.getElementById("importInput").onchange=e=>e.target.files[0]&&importData(e.target.files[0]);document.getElementById("resetBtn").onclick=clearAllWorkoutData;
- renderToday();renderProgress();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=4.1.3",{updateViaCache:"none"}).catch(()=>{});
+ renderToday();renderProgress();showScreen('project155Screen','155');window.p155OpenCurrent?.();if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js?v=4.1.4",{updateViaCache:"none"}).catch(()=>{});
 }
 
 
@@ -1133,7 +1195,7 @@ function render155Roadmap(){
  const back=ui155('button','Return to selected training week',c);back.className='secondary wide';back.onclick=()=>{roadmapWeek=null;render155Roadmap();};
  for(const d of Object.keys(plan.days)){const card=ui155('div',null,host);card.className='card';ui155('h3',d+(d==='Sunday'?' · Planet Fitness':' · Home'),card);for(const e of plan.planFor(w,d))ui155('p',`${e.name} · ${e.n} × ${e.lo}–${e.hi}`,card);const b=ui155('button','Open workout in 155',card);b.className='primary wide';b.onclick=()=>{window.p155Open(w,d);showScreen('project155Screen','155');};if(d==='Sunday'){const b=ui155('button','Use home alternative',card);b.className='secondary wide';b.onclick=()=>{window.p155Open(w,'Sunday home');showScreen('project155Screen','155');};}}
 }
-function render155Tracker(){const host=document.getElementById('progress155Tracker');if(!host||!window.p155Data)return;host.hidden=unifiedScope==='legacy';document.getElementById('progressWeeklyTracker').hidden=unifiedScope==='155';document.getElementById('bodyWeight').closest('.card').hidden=unifiedScope==='155';if(host.hidden)return;const data=window.p155Data(),w=tracker155Week??(window.p155CurrentWeek?.()??data.week),rows=window.project155Records().filter(r=>r.week===w);host.replaceChildren();ui155('div','PROJECT 155 · WEEKLY ACTIVITY',host).className='eyebrow';ui155('h3',`Week ${w} of 52`,host);const nav=ui155('div',null,host);nav.className='week-track-nav';for(const [label,target] of [['‹ Previous',w-1],['Selected week',null],['Next ›',w+1]]){const b=ui155('button',label,nav);b.disabled=target!==null&&(target<1||target>52);b.onclick=()=>{tracker155Week=target;render155Tracker();};}const grid=ui155('div',null,host);grid.className='week-track-days';let done=0;for(const d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']){const planned=['Tuesday','Thursday','Saturday','Sunday'].includes(d),logged=rows.some(r=>r.day.replace('Sunday home','Sunday')===d);if(planned&&logged)done++;const b=ui155('button',null,grid);b.className='week-day '+(logged?'week-day-partial':planned?'week-day-empty':'week-day-recovery');ui155('span',d.slice(0,3),b).className='week-day-label';ui155('span',logged?'●':planned?'○':'–',b).className='week-day-icon';ui155('span',logged?'Logged':planned?'Empty':'Rest',b).className='week-day-caption';b.onclick=()=>{window.p155Open(w,d);showScreen('project155Screen','155');};}ui155('p',`${done} of 4 planned strength sessions with logged sets. Empty does not mean missed.`,host).className='muted';}
+function render155Tracker(){const host=document.getElementById('progress155Tracker');if(!host||!window.p155Data)return;host.hidden=unifiedScope==='legacy';document.getElementById('progressWeeklyTracker').hidden=unifiedScope==='155';document.getElementById('bodyWeight').closest('.card').hidden=unifiedScope==='155';if(host.hidden)return;const data=window.p155Data(),w=tracker155Week??(window.p155CurrentWeek?.()??data.week),rows=window.project155Records().filter(r=>r.week===w);host.replaceChildren();ui155('div','PROJECT 155 · WEEKLY ACTIVITY',host).className='eyebrow';ui155('h3',`Week ${w} of 52`,host);const nav=ui155('div',null,host);nav.className='week-track-nav';for(const [label,target] of [['‹ Previous',w-1],['Selected week',null],['Next ›',w+1]]){const b=ui155('button',label,nav);b.disabled=target!==null&&(target<1||target>52);b.onclick=()=>{tracker155Week=target;render155Tracker();};}const grid=ui155('div',null,host);grid.className='week-track-days';let done=0;for(const d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']){const planned=['Tuesday','Thursday','Saturday','Sunday'].includes(d),logged=rows.some(r=>r.day.replace('Sunday home','Sunday')===d);if(planned&&logged)done++;const b=ui155('button',null,grid);b.className='week-day '+(logged?'week-day-partial':planned?'week-day-empty':'week-day-recovery');ui155('span',d.slice(0,3),b).className='week-day-label';ui155('span',logged?'●':planned?'○':'–',b).className='week-day-icon';ui155('span',logged?'Logged':planned?'Empty':'Rest',b).className='week-day-caption';b.onclick=()=>{window.p155Open(w,d==='Sunday'&&rows.some(r=>r.day==='Sunday home')?'Sunday home':d);showScreen('project155Screen','155');};}ui155('p',`${done} of 4 planned strength sessions with logged sets. Empty does not mean missed.`,host).className='muted';}
 
 
 init();
@@ -1176,4 +1238,4 @@ window.addEventListener("online",()=>{
 });
 window.addEventListener("offline",()=>setSyncStatus("Offline","warn"));
 
-function renderBodyweight41(){const host=document.getElementById('bodyweight41');if(!host)return;host.replaceChildren();const rows=unifiedRows();ui155('h3','Bodyweight performance',host);for(const [name,base,goal,field] of [['Push-Up',20,60,'pushups'],['Pull-Up',4,15,'pullups']]){const normalize=x=>String(x).toLowerCase().replace(/[^a-z]/g,'').replace(/s$/,'');const rr=rows.filter(r=>normalize(r.name)===normalize(name));const tests=unifiedScope==='legacy'?[]:Object.values(window.p155Data?.().daily||{}).map(a=>Number(a[field])||0);const best=Math.max(0,...rr.map(r=>r.reps),...tests);ui155('p',`${name} · logged best ${best||'—'} / ${goal} reps · reported baseline ${base} · latest logged week ${rr.length?rr.at(-1).week:'—'}`,host);const bar=ui155('progress',null,host);bar.max=goal;bar.value=Math.min(goal,best);const latest=rr.at(-1);if(latest)ui155('p',`Latest program week total: ${rr.filter(r=>r.source===latest.source&&r.block===latest.block&&r.week===latest.week).reduce((a,r)=>a+r.reps,0)} reps`,host);}ui155('p','Test strict consecutive reps about every four weeks; enter results in 155 daily check-in. Logged best may be a training set, not a max test.',host).className='muted';}
+function renderBodyweight41(){const host=document.getElementById('bodyweight41');if(!host)return;host.replaceChildren();const rows=unifiedRows();ui155('h3','Bodyweight performance',host);for(const [name,base,goal,field] of [['Push-Up',20,60,'pushups'],['Pull-Up',4,15,'pullups']]){const normalize=x=>String(x).toLowerCase().replace(/[^a-z]/g,'').replace(/s$/,'');const rr=rows.filter(r=>normalize(r.name)===normalize(name));const tests=unifiedScope==='legacy'?[]:Object.values(window.p155Data?.().daily||{}).map(a=>Number(a[field])||0);const best=Math.max(0,...rr.map(r=>r.reps),...tests);ui155('p',`${name} · logged best ${best||'—'} / ${goal} reps · reported baseline ${base} · latest logged week ${rr.length?rr.at(-1).week:'—'}`,host);const bar=ui155('progress',null,host);bar.max=goal;bar.value=Math.min(goal,best);const latest=rr.at(-1);if(latest)ui155('p',`Latest program week total: ${rr.filter(r=>r.source===latest.source&&r.block===latest.block&&r.week===latest.week).reduce((a,r)=>a+r.reps,0)} reps`,host);}if(unifiedScope!=='legacy'){const latestWeight=Object.entries(window.p155Data?.().daily||{}).filter(([d,a])=>knownDate(d)&&d<=localDateKey()&&Number(a.weight)>0).sort((a,b)=>a[0].localeCompare(b[0])).at(-1);if(latestWeight){const w=Number(latestWeight[1].weight);ui155('p','Estimated standard push-up resistance: '+Math.round(w*.69)+'–'+Math.round(w*.75)+' lb, using '+w+' lb logged '+dateDisplay(latestWeight[0])+'. This is an estimate, not a bench press equivalent. ',host).className='muted';}}ui155('p','Test strict consecutive reps about every four weeks; enter results in 155 daily check-in. Logged best may be a training set, not a max test.',host).className='muted';}
