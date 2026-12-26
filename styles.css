@@ -304,3 +304,15 @@ input,select,textarea{max-inline-size:100%;min-inline-size:0}
 [hidden]{display:none!important} #roadmap155 button[aria-pressed="true"]{outline:3px solid #3467df;outline-offset:-3px} .program-heading .badge{white-space:nowrap;flex-shrink:0}
 
 .program-week-tile.p155-partial{background:#fff4d5;border-color:#e8c77a;color:#865a0b}.program-week-tile small{font-size:11px}.dark .program-week-tile.p155-partial{background:#493a1a;color:#ffdc91;border-color:#826529}
+
+/* Project 155: history-driven targets are separate from actual log fields. */
+.p155-coach{margin:10px 0 14px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:12px;background:var(--bg);overflow-wrap:anywhere}
+.p155-coach-action{display:block;color:var(--text);font-size:16px}
+.p155-coach p{margin:6px 0 0;font-size:13px;line-height:1.45}
+.p155-set-target{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--text);padding:5px 0 0;overflow-wrap:anywhere}
+.p155row input::placeholder{color:var(--muted);opacity:.65}
+.p155-related{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.p155-related summary{font-size:13px;font-weight:700;cursor:pointer;color:var(--text)}
+.p155-related-row{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.p155-related-row strong{font-size:13px}
+.p155-related-row p{margin:3px 0 0}
